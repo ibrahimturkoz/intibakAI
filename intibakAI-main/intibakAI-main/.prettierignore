@@ -1,0 +1,9 @@
+node_modules
+.next
+.venv
+pnpm-lock.yaml
+uv.lock
+coverage
+apps/api/.mypy_cache
+apps/api/.ruff_cache
+apps/api/.pytest_cache

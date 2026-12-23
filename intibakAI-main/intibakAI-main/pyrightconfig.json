@@ -1,0 +1,7 @@
+{
+  "include": ["apps/api/intibak_api"],
+  "pythonVersion": "3.12",
+  "typeCheckingMode": "strict",
+  "venvPath": "apps/api",
+  "venv": ".venv"
+}

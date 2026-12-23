@@ -1,0 +1,17 @@
+{
+  "name": "intibakai",
+  "private": true,
+  "packageManager": "pnpm@12.30.1",
+  "scripts": {
+    "dev": "pnpm --filter web dev",
+    "build": "pnpm --filter web build",
+    "lint": "pnpm --filter web lint && pnpm format:check",
+    "typecheck": "pnpm --filter web typecheck",
+    "test": "pnpm --filter web test",
+    "format": "prettier --write package.json pnpm-workspace.yaml apps/web docker-compose.yml docker-compose.dev.yml docker-compose.staging.yml docker-compose.prod.yml .github docs/secret-manager.md docs/environments.md",
+    "format:check": "prettier --check package.json pnpm-workspace.yaml apps/web docker-compose.yml docker-compose.dev.yml docker-compose.staging.yml docker-compose.prod.yml .github docs/secret-manager.md docs/environments.md"
+  },
+  "devDependencies": {
+    "prettier": "3.10.3"
+  }
+}

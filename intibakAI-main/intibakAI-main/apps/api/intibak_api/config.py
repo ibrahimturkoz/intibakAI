@@ -12,8 +12,12 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    app_env: str = "development"
+    app_env: Literal["development", "staging", "production"] = "development"
     database_url: str = "sqlite:///./data/intibak.db"
+    redis_url: str = "redis://localhost:6379/0"
+    qdrant_url: str = "http://localhost:6333"
+    cors_origins: str = "http://localhost:3000"
+    log_level: str = "INFO"
 
     llm_provider: Literal["mock", "openai", "gemini", "local"] = "mock"
     llm_model: str = "mock-local"
@@ -25,6 +29,13 @@ class Settings(BaseSettings):
 
     retention_days: int = Field(default=90, ge=1)
     storage_path: str = "./uploads"
+
+    sentry_dsn: str = ""
+    sentry_traces_sample_rate: float = Field(default=0.0, ge=0.0, le=1.0)
+    otel_enabled: bool = True
+
+    def cors_origin_list(self) -> list[str]:
+        return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
 
 
 @lru_cache

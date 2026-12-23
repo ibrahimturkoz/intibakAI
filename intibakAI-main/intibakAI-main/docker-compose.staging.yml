@@ -1,0 +1,20 @@
+services:
+  postgres:
+    ports: []
+  redis:
+    ports: []
+  qdrant:
+    ports: []
+  minio:
+    ports: []
+  clamav:
+    ports: []
+  api:
+    environment:
+      APP_ENV: staging
+      AUTH_MODE: mock
+    ports:
+      - "8000:8000"
+  web:
+    ports:
+      - "3000:3000"
