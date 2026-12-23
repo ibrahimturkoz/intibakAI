@@ -1,0 +1,12 @@
+{
+  "explorer.fileNesting.enabled": true,
+  "explorer.fileNesting.expand": false,
+  "explorer.fileNesting.patterns": {
+    "package.json": "pnpm-lock.yaml, pnpm-workspace.yaml, .npmrc, .prettierrc.json, .prettierignore, renovate.json",
+    "pyproject.toml": "uv.lock, .python-version, pyrightconfig.json, .pre-commit-config.yaml",
+    "docker-compose.yml": "docker-compose.*.yml, .dockerignore",
+    ".env.example": ".env.*",
+    "README.md": "AGENTS.md",
+    ".gitignore": ".gitattributes, .editorconfig"
+  }
+}
