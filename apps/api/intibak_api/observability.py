@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+import time
 from uuid import uuid4
 
 from fastapi import FastAPI, Request, Response
@@ -40,12 +41,20 @@ class CorrelationIdMiddleware(BaseHTTPMiddleware):
         return response
 
 
+def _route_template(request: Request) -> str:
+    # Raw paths carry IDs: unbounded label cardinality and PII in metrics.
+    route = request.scope.get("route")
+    path = getattr(route, "path", None)
+    return path if isinstance(path, str) else "unmatched"
+
+
 class MetricsMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
-        path = request.url.path
         method = request.method
-        with REQUEST_LATENCY.labels(method=method, path=path).time():
-            response = await call_next(request)
+        start = time.perf_counter()
+        response = await call_next(request)
+        path = _route_template(request)
+        REQUEST_LATENCY.labels(method=method, path=path).observe(time.perf_counter() - start)
         REQUEST_COUNT.labels(method=method, path=path, status=str(response.status_code)).inc()
         return response
 
