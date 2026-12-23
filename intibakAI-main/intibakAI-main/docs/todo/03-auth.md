@@ -1,5 +1,5 @@
 # Faz 03 – Kimlik & Yetkilendirme
-- [ ] Kimlik yöntemi: SSO (OIDC) veya e-posta + kurumsal alan adı doğrulaması (sunucu tarafı)
+- [ ] Kimlik yöntemi: SSO (OIDC) veya e-posta + kurumsal alan adı doğrulaması (sunucu tarafı). Geliştirme: `AUTH_MODE=mock|sso` (karar 2A)
 - [ ] Parola: Argon2id, güçlü parola politikası, sızmış parola kontrolü (HIBP k-anonim)
 - [ ] Oturum: HttpOnly/Secure/SameSite çerez, access + refresh rotasyonu, çıkışta iptal
 - [ ] MFA (TOTP/WebAuthn) – akademisyen ve admin için zorunlu

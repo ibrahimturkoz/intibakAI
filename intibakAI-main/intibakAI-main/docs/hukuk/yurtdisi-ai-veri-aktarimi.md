@@ -32,4 +32,8 @@ ABD merkezli genel API (bölgesiz) için yeterlilik kararı varsayılmaz.
 - [ ] Aydınlatma metnine aktarım işlendi
 - [ ] VERBİS / envanter güncellendi
 
+## Teknik karar (1A) – Kapatıldı / Karara Bağlandı
+Hukuki dayanak ayrı durur. Geliştirmede `LLMProvider` + `LLM_PROVIDER` fabrikası kullanılır; dış API öncesi yerel `PIIRedactor` kişisel veriyi maskeler. LLM'e ders adı, kredi, AKTS ve içerik gider.
+
 Karar: Seçenek ___  Sağlayıcı ___  Bölge ___  Tarih ___
+Teknik mimari: 1A Provider Pattern + PII maskeleme  Tarih: 2026-12-23

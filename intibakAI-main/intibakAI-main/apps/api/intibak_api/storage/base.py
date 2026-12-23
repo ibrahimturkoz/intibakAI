@@ -1,0 +1,9 @@
+from typing import Protocol
+
+
+class ObjectStorage(Protocol):
+    def put(self, key: str, data: bytes) -> None: ...
+
+    def delete(self, key: str) -> None: ...
+
+    def exists(self, key: str) -> bool: ...

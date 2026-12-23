@@ -12,7 +12,7 @@
 - [ ] Pilot kapsamı: 1 fakülte, 50-100 geçmiş başvuru (anonimleştirilmiş) (Onay bekliyor) — `docs/urun/pilot-kapsami.md`
 - [ ] **Altın veri seti (golden set):** komisyonun verdiği gerçek kararlar → AI değerlendirmesi için (Onay bekliyor) — `docs/urun/golden-set.md`
 ## Teknik Kararlar
-- [ ] `docs/decisions.md` açık maddelerini kapat (ORM, model, SSO, barındırma) (Onay bekliyor) — ORM ve model kimliği kapatıldı; SSO (BT) ve barındırma sağlayıcısı bekliyor
+- [ ] `docs/decisions.md` açık maddelerini kapat (ORM, model, SSO, barındırma) (Onay bekliyor) — ORM, model kimliği, 1A/2A/3B kapatıldı; gerçek SSO (BT) ve barındırma sağlayıcısı bekliyor
 - [x] Tehdit modeli (STRIDE) – 1 sayfa: varlıklar, saldırganlar, yüzeyler — `docs/guvenlik/tehdit-modeli-stride.md`
 - [x] Maliyet tahmini: LLM + OCR + altyapı / başvuru başına — `docs/maliyet/maliyet-tahmini.md`
 ## Bitti Tanımı

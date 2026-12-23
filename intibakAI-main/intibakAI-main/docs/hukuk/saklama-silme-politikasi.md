@@ -20,5 +20,8 @@ Durum: **Onay bekliyor**. X gün değeri hukuk + Öğrenci İşleri kararıdır.
 - Silme: birincil depo, nesne depolama, arama indeksi, kuyruk, önbellek.
 - İmha tutanağı: tarih, veri kategorisi, yöntem, uygulayan.
 
+## Teknik karar (3B) – Kapatıldı / Karara Bağlandı
+Karar kesinleştikten `RETENTION_DAYS` (varsayılan 90) sonra kişisel alanlar anonimleştirilir, ham transkript/PDF depodan silinir, anonim karar kaydı istatistik ve model değerlendirmesi için kalır. Hukuk onayı ve imha tutanağı ayrıdır.
+
 ## Onay
 X = ____ gün. Log süresi = ____ . Onaylayan: ________  Tarih: ________
