@@ -1,7 +1,26 @@
 from dataclasses import dataclass
 from typing import Literal, Protocol
+from uuid import UUID
 
-Role = Literal["student", "commission_chair"]
+Role = Literal[
+    "student",
+    "commission_member",
+    "commission_chair",
+    "faculty_admin",
+    "system_admin",
+]
+
+ALL_ROLES: tuple[Role, ...] = (
+    "student",
+    "commission_member",
+    "commission_chair",
+    "faculty_admin",
+    "system_admin",
+)
+STAFF_ROLES: frozenset[str] = frozenset(
+    {"commission_member", "commission_chair", "faculty_admin", "system_admin"}
+)
+MFA_REQUIRED_ROLES: frozenset[str] = STAFF_ROLES
 
 
 class AuthNotConfiguredError(RuntimeError):
@@ -13,6 +32,8 @@ class Principal:
     subject: str
     role: Role
     display_name: str
+    user_id: UUID | None = None
+    session_id: UUID | None = None
 
 
 @dataclass(frozen=True)

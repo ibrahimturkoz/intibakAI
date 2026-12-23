@@ -1,0 +1,118 @@
+"""Every role x every protected endpoint. New routes must be added to ROUTE_POLICY."""
+
+from pathlib import Path
+from typing import Any
+from uuid import UUID, uuid4
+
+import pytest
+from fastapi import FastAPI
+from fastapi.routing import APIRoute
+from intibak_api.auth.base import ALL_ROLES, Role
+from intibak_api.authz.rbac import ROLE_PERMISSIONS, Permission, has_permission
+
+from auth_helpers import bearer_for, client_for, create_user, make_local_app
+
+EVERYONE: frozenset[Role] = frozenset(ALL_ROLES)
+
+PUBLIC_ROUTES = {
+    ("GET", "/health"),
+    ("GET", "/metrics"),
+    ("POST", "/auth/register"),
+    ("POST", "/auth/verify-email"),
+    ("POST", "/auth/login"),
+    ("POST", "/auth/mfa/totp/setup"),
+    ("POST", "/auth/mfa/totp/verify"),
+    ("POST", "/auth/refresh"),
+    ("POST", "/auth/password/forgot"),
+    ("POST", "/auth/password/reset"),
+    ("POST", "/auth/mock/login"),
+}
+
+ROUTE_POLICY: dict[tuple[str, str], tuple[frozenset[Role], dict[str, Any] | None]] = {
+    ("GET", "/auth/me"): (EVERYONE, None),
+    ("GET", "/auth/sessions"): (EVERYONE, None),
+    ("DELETE", "/auth/sessions/{session_id}"): (EVERYONE, None),
+    ("POST", "/auth/logout"): (EVERYONE, None),
+    ("GET", "/admin/auth-events"): (frozenset({"faculty_admin", "system_admin"}), None),
+    ("PUT", "/admin/users/{user_id}/role"): (frozenset({"system_admin"}), {"role": "student"}),
+}
+
+
+@pytest.fixture
+def matrix_app(tmp_path: Path) -> tuple[FastAPI, dict[Role, UUID]]:
+    app = make_local_app(tmp_path)
+    users = {role: create_user(app, f"{role}@bartin.edu.tr", role) for role in ALL_ROLES}
+    return app, users
+
+
+def _routes(app: FastAPI) -> set[tuple[str, str]]:
+    found: set[tuple[str, str]] = set()
+    for route in app.routes:
+        if isinstance(route, APIRoute) and route.include_in_schema:
+            found.update((method, route.path) for method in route.methods)
+    return found
+
+
+def _url(path: str) -> str:
+    return path.replace("{session_id}", str(uuid4())).replace("{user_id}", str(uuid4()))
+
+
+def test_every_protected_route_has_a_policy(matrix_app: tuple[FastAPI, dict[Role, UUID]]) -> None:
+    app, _ = matrix_app
+    unclassified = _routes(app) - PUBLIC_ROUTES - set(ROUTE_POLICY)
+    assert unclassified == set()
+
+
+@pytest.mark.parametrize("key", sorted(ROUTE_POLICY))
+def test_anonymous_gets_401(
+    matrix_app: tuple[FastAPI, dict[Role, UUID]], key: tuple[str, str]
+) -> None:
+    app, _ = matrix_app
+    method, path = key
+    body = ROUTE_POLICY[key][1]
+    client = client_for(app)
+    assert client.request(method, _url(path), json=body).status_code == 401
+    bogus = {"Authorization": "Bearer not-a-real-token"}
+    assert client.request(method, _url(path), json=body, headers=bogus).status_code == 401
+
+
+@pytest.mark.parametrize("role", ALL_ROLES)
+@pytest.mark.parametrize("key", sorted(ROUTE_POLICY))
+def test_role_matrix(
+    matrix_app: tuple[FastAPI, dict[Role, UUID]], key: tuple[str, str], role: Role
+) -> None:
+    app, users = matrix_app
+    method, path = key
+    allowed, body = ROUTE_POLICY[key]
+    headers = bearer_for(app, users[role])
+    status = client_for(app).request(method, _url(path), json=body, headers=headers).status_code
+    if role in allowed:
+        assert status not in (401, 403), f"{role} denied on {method} {path}"
+    else:
+        assert status == 403, f"{role} got {status} on {method} {path}"
+
+
+def test_permission_table_is_least_privilege() -> None:
+    assert set(ROLE_PERMISSIONS) == set(ALL_ROLES)
+    assert not has_permission("student", Permission.APPLICATION_REVIEW)
+    assert not has_permission("commission_member", Permission.DECISION_APPROVE)
+    assert has_permission("commission_chair", Permission.DECISION_APPROVE)
+    assert not has_permission("faculty_admin", Permission.USER_ROLE_ASSIGN)
+    assert [r for r in ALL_ROLES if has_permission(r, Permission.USER_ROLE_ASSIGN)] == [
+        "system_admin"
+    ]
+
+
+def test_role_change_is_audited(matrix_app: tuple[FastAPI, dict[Role, UUID]]) -> None:
+    app, users = matrix_app
+    headers = bearer_for(app, users["system_admin"])
+    client = client_for(app)
+    target = users["student"]
+    response = client.put(
+        f"/admin/users/{target}/role", json={"role": "commission_member"}, headers=headers
+    )
+    assert response.status_code == 200
+    events = client.get("/admin/auth-events", headers=headers).json()
+    assert any(e["action"] == "authz.role_changed" for e in events)
+    student_headers = bearer_for(app, target, mfa_verified=False)
+    assert client.get("/auth/me", headers=student_headers).status_code == 401

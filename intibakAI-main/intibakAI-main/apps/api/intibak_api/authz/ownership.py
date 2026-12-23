@@ -1,7 +1,5 @@
-from intibak_api.auth.base import Principal
+from intibak_api.auth.base import STAFF_ROLES, Principal
 from intibak_api.models.entities import Application, User
-
-STAFF_ROLES = frozenset({"commission_chair", "commission_member", "admin"})
 
 
 class AccessDeniedError(PermissionError):

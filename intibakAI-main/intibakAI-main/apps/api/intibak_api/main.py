@@ -1,14 +1,20 @@
 from typing import Annotated
 
-from fastapi import Depends, FastAPI, HTTPException, status
+from fastapi import Depends, FastAPI, HTTPException, Request, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
-from intibak_api.auth.base import AuthNotConfiguredError, Principal, Role
+from intibak_api.auth.base import AuthNotConfiguredError, Principal
 from intibak_api.auth.deps import get_current_principal
 from intibak_api.auth.factory import create_auth_provider
+from intibak_api.auth.mock import MockRole
+from intibak_api.auth.routes import admin_router
+from intibak_api.auth.routes import router as auth_router
+from intibak_api.auth.service import AuthFlowError, build_auth_service
 from intibak_api.config import Settings, get_settings
 from intibak_api.crypto.fields import configure_field_encryption
+from intibak_api.db import make_engine, make_session_factory
 from intibak_api.llm.factory import create_llm_provider
 from intibak_api.logging import configure_logging
 from intibak_api.observability import (
@@ -21,7 +27,7 @@ from intibak_api.observability import (
 
 
 class MockLoginRequest(BaseModel):
-    role: Role = Field(description="student or commission_chair")
+    role: MockRole = Field(description="student or commission_chair")
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -31,10 +37,34 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         configure_field_encryption(resolved.field_encryption_key)
     setup_sentry(resolved)
 
+    if resolved.auth_mode == "local" and not resolved.field_encryption_key:
+        raise ValueError("AUTH_MODE=local requires FIELD_ENCRYPTION_KEY for TOTP secrets")
+
     app = FastAPI(title="IntibakAI API", version="0.1.0")
     app.state.settings = resolved
-    app.state.auth_provider = create_auth_provider(resolved)
+    app.state.session_factory = make_session_factory(
+        make_engine(
+            resolved.database_url,
+            pool_size=resolved.db_pool_size,
+            max_overflow=resolved.db_max_overflow,
+        )
+    )
+    app.state.auth_service = (
+        build_auth_service(resolved, app.state.session_factory)
+        if resolved.auth_mode == "local"
+        else None
+    )
+    app.state.auth_provider = create_auth_provider(resolved, app.state.auth_service)
     app.state.llm_provider = create_llm_provider(resolved)
+
+    @app.exception_handler(AuthFlowError)
+    def auth_flow_error(_: Request, exc: AuthFlowError) -> JSONResponse:
+        headers = {"Retry-After": str(exc.retry_after)} if exc.retry_after else None
+        return JSONResponse({"detail": exc.detail}, status_code=exc.status_code, headers=headers)
+
+    if resolved.auth_mode == "local":
+        app.include_router(auth_router)
+    app.include_router(admin_router)
 
     app.add_middleware(MetricsMiddleware)
     app.add_middleware(CorrelationIdMiddleware)

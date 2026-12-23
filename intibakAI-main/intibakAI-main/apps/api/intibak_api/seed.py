@@ -4,6 +4,7 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from intibak_api.auth.base import ALL_ROLES
 from intibak_api.models.entities import (
     Application,
     Course,
@@ -15,7 +16,7 @@ from intibak_api.models.entities import (
     User,
 )
 
-ROLE_NAMES = ("student", "commission_member", "commission_chair", "admin")
+ROLE_NAMES = ALL_ROLES
 
 
 def seed_fake_data(session: Session) -> dict[str, str]:

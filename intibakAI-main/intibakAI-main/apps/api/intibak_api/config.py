@@ -25,7 +25,21 @@ class Settings(BaseSettings):
     gemini_api_key: str = ""
     local_llm_base_url: str = ""
 
-    auth_mode: Literal["mock", "sso"] = "mock"
+    auth_mode: Literal["mock", "local", "sso"] = "mock"
+    auth_allowed_email_domains: str = "bartin.edu.tr,ogr.bartin.edu.tr"
+    web_base_url: str = "http://localhost:3000"
+    access_token_ttl_minutes: int = Field(default=15, ge=1, le=60)
+    refresh_token_ttl_days: int = Field(default=7, ge=1, le=30)
+    email_verify_ttl_minutes: int = Field(default=1440, ge=10)
+    password_reset_ttl_minutes: int = Field(default=30, ge=5, le=60)
+    mfa_challenge_ttl_minutes: int = Field(default=5, ge=1, le=15)
+    cookie_secure: bool = True
+    hibp_enabled: bool = True
+    login_max_attempts_per_account: int = Field(default=5, ge=1)
+    login_max_attempts_per_ip: int = Field(default=20, ge=1)
+    login_window_seconds: int = Field(default=900, ge=60)
+    captcha_provider: Literal["none", "turnstile", "hcaptcha"] = "none"
+    captcha_secret_key: str = ""
 
     retention_days: int = Field(default=90, ge=1)
     storage_path: str = "./uploads"
@@ -39,6 +53,13 @@ class Settings(BaseSettings):
 
     def cors_origin_list(self) -> list[str]:
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+
+    def allowed_email_domains(self) -> list[str]:
+        return [
+            domain.strip().lower()
+            for domain in self.auth_allowed_email_domains.split(",")
+            if domain.strip()
+        ]
 
 
 @lru_cache

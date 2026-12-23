@@ -1,8 +1,11 @@
+from typing import Literal
 from uuid import uuid4
 
-from intibak_api.auth.base import Principal, Role, SessionToken
+from intibak_api.auth.base import AuthNotConfiguredError, Principal, Role, SessionToken
 
-MOCK_USERS: dict[Role, Principal] = {
+MockRole = Literal["student", "commission_chair"]
+
+MOCK_USERS: dict[str, Principal] = {
     "student": Principal(
         subject="mock-student",
         role="student",
@@ -23,7 +26,9 @@ class MockAuthProvider:
         self._sessions: dict[str, Principal] = {}
 
     def login(self, role: Role) -> SessionToken:
-        principal = MOCK_USERS[role]
+        principal = MOCK_USERS.get(role)
+        if principal is None:
+            raise AuthNotConfiguredError(f"Mock login has no user for role {role}")
         token = f"mock.{role}.{uuid4()}"
         self._sessions[token] = principal
         return SessionToken(access_token=token, token_type="bearer", principal=principal)

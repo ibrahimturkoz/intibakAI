@@ -11,7 +11,7 @@
 | 7 | Kimlik: önce BARÜ SSO (OIDC/SAML); yoksa e-posta+MFA | Geliştirme: **2A Kapatıldı / Karara Bağlandı**; gerçek SSO BT birimi onayı bekliyor |
 | 8 | Barındırma: birincil Türkiye; yoksa AB bölgesi. Global LLM dağıtımı kapalı. Veri konumu belgelenir | Karar (bölge ilkesi); sağlayıcı seçimi bekliyor |
 | 9 | Yurt dışı AI (1A): `LLMProvider` soyutlaması + fabrika (`LLM_PROVIDER=mock\|openai\|gemini\|local`). Dış API öncesi yerel `PIIRedactor`; LLM'e yalnızca ders adı, kredi, AKTS, içerik gibi anonim alanlar gider. | **Kapatıldı / Karara Bağlandı** (teknik). Hukuki dayanak / sözleşme ayrı onay bekliyor |
-| 10 | Kimlik (2A): `AUTH_MODE=mock\|sso`. Mock'ta Öğrenci ve Komisyon Başkanı oturumu. SSO için boş `SSOAuthProvider`. Endpoint/middleware yalnızca `AuthProvider` görür. | **Kapatıldı / Karara Bağlandı** (geliştirme). Gerçek SSO bilgileri BT'den bekleniyor |
+| 10 | Kimlik (2A): `AUTH_MODE=mock\|local\|sso` (`local` = karar 7'deki e-posta+MFA yolu, Faz 03). Mock'ta Öğrenci ve Komisyon Başkanı oturumu. SSO için boş `SSOAuthProvider`. Endpoint/middleware yalnızca `AuthProvider` görür. | **Kapatıldı / Karara Bağlandı** (geliştirme). Gerçek SSO bilgileri BT'den bekleniyor |
 | 11 | Saklama (3B): `retention_expires_at`, `anonymized_at`, `deleted_at`. Karar + `RETENTION_DAYS` (varsayılan 90) sonra PII silinir/maskelenir, ham belge depodan silinir, anonim karar kaydı kalır. | **Kapatıldı / Karara Bağlandı** (teknik). X gün ve imha tutanağı hukuk onayı ayrı |
 
 ## Rapordaki Düzeltilmesi Gereken İddialar
