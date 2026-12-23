@@ -26,7 +26,7 @@ ABD merkezli genel API (bölgesiz) için yeterlilik kararı varsayılmaz.
 **Ürün önerisi:** Pilot için B veya A. C, hukuk onayı olmadan kapalı.
 
 ## Kontrol listesi
-- [ ] Sağlayıcı ve bölge seçildi
+- [x] Sağlayıcı ve bölge seçildi (B – Azure OpenAI, AB Data Zone; 2026-12-24)
 - [ ] DPA / standart sözleşme imzalandı ve bildirildi
 - [ ] “Eğitimde kullanılmaz” ayarı ve yazılı taahhüt alındı
 - [ ] Aydınlatma metnine aktarım işlendi
@@ -35,5 +35,5 @@ ABD merkezli genel API (bölgesiz) için yeterlilik kararı varsayılmaz.
 ## Teknik karar (1A) – Kapatıldı / Karara Bağlandı
 Hukuki dayanak ayrı durur. Geliştirmede `LLMProvider` + `LLM_PROVIDER` fabrikası kullanılır; dış API öncesi yerel `PIIRedactor` kişisel veriyi maskeler. LLM'e ders adı, kredi, AKTS ve içerik gider.
 
-Karar: Seçenek ___  Sağlayıcı ___  Bölge ___  Tarih ___
+Karar: Seçenek B  Sağlayıcı Microsoft Azure OpenAI  Bölge AB Data Zone (Global SKU kapalı)  Tarih 2026-12-24  Hukuk onayı + standart sözleşme: bekliyor
 Teknik mimari: 1A Provider Pattern + PII maskeleme  Tarih: 2026-12-23

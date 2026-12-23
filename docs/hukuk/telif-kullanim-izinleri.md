@@ -19,9 +19,9 @@ Durum: **Onay bekliyor** (hukuk + Öğrenci İşleri + ilgili fakülte).
 - Kaynak üniversite içeriğinin toplu kopyalanması / yeniden yayımlanması yapılmaz.
 
 ## İzin formu (kısa)
-İzin veren birim: ________  
+İzin veren birim: ________ (pilot fakültesi seçilince belirlenecek)  
 Kapsam: BARÜ ders bilgi paketi / geçmiş anonim başvurular / diğer: ________  
 Amaç: intibak karar destek + pilot ölçüm  
-Süre: ________  
-Yeniden kullanım (eğitim, yayın): yok / var: ________  
+Süre: Pilot süresi + 2 yıl  
+Yeniden kullanım (eğitim, yayın): yok  
 İmza: ________  Tarih: ________

@@ -19,4 +19,4 @@ Her başvuru: başvuru türü, hedef program, kaynak ders listesi, talep edilen 
 ## Başarı
 `basari-metrikleri.md` ölçülür. Pilot, üretim yayını değildir.
 
-Onay: Fakülte ________  Başvuru sayısı ________  Veri sorumlusu irtibat ________  Tarih ________
+Onay: Fakülte ________ (BARÜ karar verecek)  Başvuru sayısı 100 (hedef)  Veri sorumlusu irtibat ________ (belirlenecek)  Tarih ________

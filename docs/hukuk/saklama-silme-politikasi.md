@@ -24,4 +24,4 @@ Durum: **Onay bekliyor**. X gün değeri hukuk + Öğrenci İşleri kararıdır.
 Karar kesinleştikten `RETENTION_DAYS` (varsayılan 90) sonra kişisel alanlar anonimleştirilir, ham transkript/PDF depodan silinir, anonim karar kaydı istatistik ve model değerlendirmesi için kalır. Hukuk onayı ve imha tutanağı ayrıdır.
 
 ## Onay
-X = ____ gün. Log süresi = ____ . Onaylayan: ________  Tarih: ________
+X = 90 gün. Log süresi = 2 yıl. (Takım kararı 2026-12-24; hukuk + ÖİDB onayı bekliyor.) Onaylayan: ________  Tarih: ________

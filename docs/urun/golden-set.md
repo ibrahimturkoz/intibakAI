@@ -29,6 +29,9 @@ AI önerisini, komisyonun verdiği gerçek kararlarla karşılaştırmak. Set, m
 - Kimlik alanları yok; `case_id` geri eşlenemez (geliştirici kopyasında).
 - Karar, yürürlükteki yönerge dönemine göre etiketlenir.
 
+## Sentetik örnek
+`golden-set-sentetik.json`: 6 uydurma kayıt (`synth-*`), yalnızca test/geliştirme için. Doğruluk metriğine katılmaz.
+
 ## Dosya yerleşimi (veri gelince)
 `data/golden/` gitignore; örnek şema bu belgede kalır. Gerçek PDF commit edilmez.
 

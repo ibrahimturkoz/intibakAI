@@ -1,0 +1,96 @@
+{
+  "synthetic": true,
+  "note": "SENTETİK test verisi. Gerçek komisyon kararı değildir; doğruluk ölçümünde kullanılmaz. Şema: golden-set.md",
+  "rule_version": "1.0.0",
+  "cases": [
+    {
+      "case_id": "synth-0001",
+      "rule_version": "1.0.0",
+      "application_type": "muafiyet",
+      "target_program": "anon-program-a",
+      "source_courses": [
+        {"code": "MAT101", "name": "Matematik I", "ects": 6, "grade": "BB", "year": 2024, "content_ref": "synth-c-0001"}
+      ],
+      "requested_maps": [{"source": ["MAT101"], "target": "BARU-MAT101"}],
+      "gold_decision": [
+        {"target": "BARU-MAT101", "result": "muaf", "grade_written": "BB", "reason_code": "R-EVAL-05"}
+      ],
+      "docs": {"transcript": "synth-t-0001.pdf", "contents": ["synth-c-0001.pdf"]}
+    },
+    {
+      "case_id": "synth-0002",
+      "rule_version": "1.0.0",
+      "application_type": "muafiyet",
+      "target_program": "anon-program-a",
+      "source_courses": [
+        {"code": "FIZ101", "name": "Fizik I", "ects": 6, "grade": "DC", "year": 2024, "content_ref": "synth-c-0002"}
+      ],
+      "requested_maps": [{"source": ["FIZ101"], "target": "BARU-FIZ101"}],
+      "gold_decision": [
+        {"target": "BARU-FIZ101", "result": "ret", "grade_written": null, "reason_code": "R-EVAL-06"}
+      ],
+      "docs": {"transcript": "synth-t-0002.pdf", "contents": ["synth-c-0002.pdf"]}
+    },
+    {
+      "case_id": "synth-0003",
+      "rule_version": "1.0.0",
+      "application_type": "muafiyet",
+      "target_program": "anon-program-a",
+      "source_courses": [
+        {"code": "PRG101", "name": "Programlamaya Giriş", "ects": 3, "grade": "AA", "year": 2023, "content_ref": "synth-c-0003"}
+      ],
+      "requested_maps": [{"source": ["PRG101"], "target": "BARU-BIL101"}],
+      "gold_decision": [
+        {"target": "BARU-BIL101", "result": "ret", "grade_written": null, "reason_code": "R-EVAL-05"}
+      ],
+      "docs": {"transcript": "synth-t-0003.pdf", "contents": ["synth-c-0003.pdf"]}
+    },
+    {
+      "case_id": "synth-0004",
+      "rule_version": "1.0.0",
+      "application_type": "yatay_gecis",
+      "target_program": "anon-program-b",
+      "source_courses": [
+        {"code": "KIM101", "name": "Genel Kimya I", "ects": 3, "grade": "BA", "year": 2024, "content_ref": "synth-c-0004"},
+        {"code": "KIM102", "name": "Genel Kimya Lab.", "ects": 2, "grade": "CB", "year": 2024, "content_ref": "synth-c-0005"}
+      ],
+      "requested_maps": [{"source": ["KIM101", "KIM102"], "target": "BARU-KIM101"}],
+      "gold_decision": [
+        {"target": "BARU-KIM101", "result": "muaf", "grade_written": "BB", "reason_code": "R-EVAL-07"}
+      ],
+      "docs": {"transcript": "synth-t-0004.pdf", "contents": ["synth-c-0004.pdf", "synth-c-0005.pdf"]}
+    },
+    {
+      "case_id": "synth-0005",
+      "rule_version": "1.0.0",
+      "application_type": "muafiyet",
+      "target_program": "anon-program-a",
+      "source_courses": [
+        {"code": "ING101", "name": "İngilizce I", "ects": 4, "grade": "BB", "year": 2024, "content_ref": "synth-c-0006"}
+      ],
+      "requested_maps": [
+        {"source": ["ING101"], "target": "BARU-ING101"},
+        {"source": ["ING101"], "target": "BARU-ING102"}
+      ],
+      "gold_decision": [
+        {"target": "BARU-ING101", "result": "muaf", "grade_written": "BB", "reason_code": "R-EVAL-05"},
+        {"target": "BARU-ING102", "result": "ret", "grade_written": null, "reason_code": "R-EVAL-08"}
+      ],
+      "docs": {"transcript": "synth-t-0005.pdf", "contents": ["synth-c-0006.pdf"]}
+    },
+    {
+      "case_id": "synth-0006",
+      "rule_version": "1.0.0",
+      "application_type": "dgs",
+      "target_program": "anon-program-c",
+      "source_courses": [
+        {"code": "MYO-ELK101", "name": "Doğru Akım Devre Analizi", "ects": 5, "grade": "CC", "year": 2025, "content_ref": "synth-c-0007"}
+      ],
+      "requested_maps": [{"source": ["MYO-ELK101"], "target": "BARU-EEM103"}],
+      "gold_decision": [
+        {"target": "BARU-EEM103", "result": "muaf", "grade_written": "CC", "reason_code": "R-INT-DGS"}
+      ],
+      "docs": {"transcript": "synth-t-0006.pdf", "contents": ["synth-c-0007.pdf"]}
+    }
+  ]
+}
