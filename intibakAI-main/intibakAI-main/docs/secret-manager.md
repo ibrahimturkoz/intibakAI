@@ -9,7 +9,7 @@ Sırlar `.env` dosyasında veya git geçmişinde tutulmaz. `.env.example` yalnı
 
 ## Enjekte edilen değerler
 
-`DATABASE_URL`, `POSTGRES_PASSWORD`, `MINIO_ROOT_PASSWORD`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `SENTRY_DSN`, SSO istemci sırları.
+`DATABASE_URL`, `POSTGRES_PASSWORD`, `FIELD_ENCRYPTION_KEY`, `MINIO_ROOT_PASSWORD`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `SENTRY_DSN`, SSO istemci sırları.
 
 ## Kurallar
 

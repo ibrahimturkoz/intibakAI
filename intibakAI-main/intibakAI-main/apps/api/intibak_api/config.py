@@ -29,6 +29,9 @@ class Settings(BaseSettings):
 
     retention_days: int = Field(default=90, ge=1)
     storage_path: str = "./uploads"
+    field_encryption_key: str = ""
+    db_pool_size: int = Field(default=5, ge=1)
+    db_max_overflow: int = Field(default=5, ge=0)
 
     sentry_dsn: str = ""
     sentry_traces_sample_rate: float = Field(default=0.0, ge=0.0, le=1.0)

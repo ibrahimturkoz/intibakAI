@@ -3,7 +3,7 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
-from intibak_api.models.entities import Application, DecisionRecord, Student, Transcript
+from intibak_api.models.entities import Application, Decision, Document, User
 from intibak_api.storage.base import ObjectStorage
 
 
@@ -18,9 +18,9 @@ def schedule_retention(application: Application, decided_at: datetime, retention
     expires = decided_at + timedelta(days=retention_days)
     application.decided_at = decided_at
     application.retention_expires_at = expires
-    application.student.retention_expires_at = expires
-    for transcript in application.transcripts:
-        transcript.retention_expires_at = expires
+    application.user.retention_expires_at = expires
+    for document in application.documents:
+        document.retention_expires_at = expires
     for decision in application.decisions:
         decision.retention_expires_at = expires
 
@@ -37,17 +37,17 @@ def anonymize_expired_records(
         .where(Application.retention_expires_at <= moment)
         .where(Application.anonymized_at.is_(None))
         .options(
-            selectinload(Application.student),
-            selectinload(Application.transcripts),
+            selectinload(Application.user),
+            selectinload(Application.documents),
             selectinload(Application.decisions),
         )
     ).all()
 
     processed = 0
     for application in applications:
-        _anonymize_student(application.student, moment)
-        for transcript in application.transcripts:
-            _purge_transcript(transcript, storage, moment)
+        hard_delete_user_pii(application.user, moment)
+        for document in application.documents:
+            _purge_document(document, storage, moment)
         for decision in application.decisions:
             _mark_decision_retained(decision, moment)
         application.anonymized_at = moment
@@ -58,25 +58,26 @@ def anonymize_expired_records(
     return processed
 
 
-def _anonymize_student(student: Student, moment: datetime) -> None:
-    student.first_name = None
-    student.last_name = None
-    student.national_id = None
-    student.student_number = None
-    student.email = None
-    student.phone = None
-    student.anonymized_at = moment
-    student.deleted_at = moment
+def hard_delete_user_pii(user: User, moment: datetime) -> None:
+    """KVKK hard-delete: wipe personal fields; keep the anonymous row."""
+    user.first_name = None
+    user.last_name = None
+    user.national_id = None
+    user.student_number = None
+    user.email = None
+    user.phone = None
+    user.anonymized_at = moment
+    user.deleted_at = moment
 
 
-def _purge_transcript(transcript: Transcript, storage: ObjectStorage, moment: datetime) -> None:
-    if transcript.storage_key:
-        storage.delete(transcript.storage_key)
-        transcript.storage_key = None
-    transcript.raw_text = None
-    transcript.anonymized_at = moment
-    transcript.deleted_at = moment
+def _purge_document(document: Document, storage: ObjectStorage, moment: datetime) -> None:
+    if document.storage_key:
+        storage.delete(document.storage_key)
+        document.storage_key = None
+    document.raw_text = None
+    document.anonymized_at = moment
+    document.deleted_at = moment
 
 
-def _mark_decision_retained(decision: DecisionRecord, moment: datetime) -> None:
+def _mark_decision_retained(decision: Decision, moment: datetime) -> None:
     decision.anonymized_at = moment

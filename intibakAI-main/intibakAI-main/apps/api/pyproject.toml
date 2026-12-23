@@ -1,7 +1,7 @@
 [project]
 name = "intibak-api"
 version = "0.1.0"
-description = "IntibakAI API skeleton: LLM provider, mock auth, retention"
+description = "IntibakAI API: LLM provider, mock auth, retention, database"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi==0.168.4",
@@ -9,6 +9,8 @@ dependencies = [
     "pydantic==2.14.4",
     "pydantic-settings==2.16.4",
     "sqlalchemy==2.1.10",
+    "alembic==1.20.1",
+    "cryptography==51.0.1",
     "psycopg[binary]==3.3.11",
     "httpx==0.29.0",
     "prometheus-client==0.27.0",

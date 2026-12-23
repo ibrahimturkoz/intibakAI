@@ -1,66 +1,254 @@
 from datetime import datetime
-from uuid import uuid4
+from typing import Any
+from uuid import UUID, uuid4
 
-from sqlalchemy import DateTime, ForeignKey, String, Text
+from sqlalchemy import (
+    JSON,
+    Boolean,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    Numeric,
+    String,
+    Text,
+    UniqueConstraint,
+    Uuid,
+    func,
+)
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from intibak_api.models.base import Base
+from intibak_api.crypto.fields import EncryptedStr
+from intibak_api.models.base import Base, SoftDeleteMixin, TimestampMixin
 from intibak_api.models.retention import RetentionMixin
 
-
-def _uuid() -> str:
-    return str(uuid4())
+JsonType = JSON().with_variant(JSONB(), "postgresql")
 
 
-class Student(RetentionMixin, Base):
-    __tablename__ = "students"
+class Role(TimestampMixin, SoftDeleteMixin, Base):
+    __tablename__ = "roles"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
+    name: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
+
+    users: Mapped[list["User"]] = relationship(back_populates="role")
+
+
+class Institution(TimestampMixin, SoftDeleteMixin, Base):
+    __tablename__ = "institutions"
+
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
+    name: Mapped[str] = mapped_column(String(255), nullable=False)
+    country_code: Mapped[str] = mapped_column(String(2), nullable=False, default="TR")
+
+    programs: Mapped[list["Program"]] = relationship(back_populates="institution")
+
+
+class Program(TimestampMixin, SoftDeleteMixin, Base):
+    __tablename__ = "programs"
+
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
+    institution_id: Mapped[UUID] = mapped_column(ForeignKey("institutions.id"), nullable=False)
+    name: Mapped[str] = mapped_column(String(255), nullable=False)
+    degree_level: Mapped[str] = mapped_column(String(32), nullable=False, default="bachelor")
+
+    institution: Mapped[Institution] = relationship(back_populates="programs")
+    courses: Mapped[list["Course"]] = relationship(back_populates="program")
+
+
+class Course(TimestampMixin, SoftDeleteMixin, Base):
+    __tablename__ = "courses"
+    __table_args__ = (UniqueConstraint("program_id", "code", name="uq_courses_program_code"),)
+
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
+    program_id: Mapped[UUID] = mapped_column(ForeignKey("programs.id"), nullable=False)
+    code: Mapped[str] = mapped_column(String(64), nullable=False)
+    name: Mapped[str] = mapped_column(String(255), nullable=False)
+    credits: Mapped[float | None] = mapped_column(Numeric(5, 2), nullable=True)
+    ects: Mapped[float | None] = mapped_column(Numeric(5, 2), nullable=True)
+
+    program: Mapped[Program] = relationship(back_populates="courses")
+    syllabi: Mapped[list["Syllabus"]] = relationship(back_populates="course")
+
+
+class Syllabus(TimestampMixin, SoftDeleteMixin, Base):
+    __tablename__ = "syllabi"
+    __table_args__ = (UniqueConstraint("course_id", "version", name="uq_syllabi_course_version"),)
+
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
+    course_id: Mapped[UUID] = mapped_column(ForeignKey("courses.id"), nullable=False)
+    version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    academic_year: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    content: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+    course: Mapped[Course] = relationship(back_populates="syllabi")
+
+
+class User(TimestampMixin, RetentionMixin, Base):
+    __tablename__ = "users"
+    __table_args__ = (
+        Index("ix_users_created_at", "created_at"),
+        Index("ix_users_role_id", "role_id"),
+    )
+
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
+    role_id: Mapped[UUID] = mapped_column(ForeignKey("roles.id"), nullable=False)
+    auth_subject: Mapped[str] = mapped_column(String(128), unique=True, nullable=False)
+    email: Mapped[str | None] = mapped_column(String(255), unique=True, nullable=True)
     first_name: Mapped[str | None] = mapped_column(String(120), nullable=True)
     last_name: Mapped[str | None] = mapped_column(String(120), nullable=True)
-    national_id: Mapped[str | None] = mapped_column(String(11), nullable=True)
-    student_number: Mapped[str | None] = mapped_column(String(32), nullable=True)
-    email: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    national_id: Mapped[str | None] = mapped_column(EncryptedStr(), nullable=True)
+    student_number: Mapped[str | None] = mapped_column(EncryptedStr(), nullable=True)
     phone: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    program_id: Mapped[UUID | None] = mapped_column(ForeignKey("programs.id"), nullable=True)
 
-    applications: Mapped[list["Application"]] = relationship(back_populates="student")
+    role: Mapped[Role] = relationship(back_populates="users")
+    applications: Mapped[list["Application"]] = relationship(back_populates="user")
 
 
-class Application(RetentionMixin, Base):
+class Application(TimestampMixin, RetentionMixin, Base):
     __tablename__ = "applications"
+    __table_args__ = (
+        Index("ix_applications_status", "status"),
+        Index("ix_applications_user_id", "user_id"),
+        Index("ix_applications_created_at", "created_at"),
+        Index("ix_applications_status_created_at", "status", "created_at"),
+    )
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
-    student_id: Mapped[str] = mapped_column(ForeignKey("students.id"), nullable=False)
-    status: Mapped[str] = mapped_column(String(32), default="draft")
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"), nullable=False)
+    source_institution_id: Mapped[UUID | None] = mapped_column(
+        ForeignKey("institutions.id"),
+        nullable=True,
+    )
+    target_program_id: Mapped[UUID | None] = mapped_column(
+        ForeignKey("programs.id"),
+        nullable=True,
+    )
+    status: Mapped[str] = mapped_column(String(32), nullable=False, default="draft")
+    submitted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
-    student: Mapped[Student] = relationship(back_populates="applications")
-    transcripts: Mapped[list["Transcript"]] = relationship(back_populates="application")
-    decisions: Mapped[list["DecisionRecord"]] = relationship(back_populates="application")
+    user: Mapped[User] = relationship(back_populates="applications")
+    documents: Mapped[list["Document"]] = relationship(back_populates="application")
+    matches: Mapped[list["Match"]] = relationship(back_populates="application")
+    decisions: Mapped[list["Decision"]] = relationship(back_populates="application")
+    reports: Mapped[list["Report"]] = relationship(back_populates="application")
 
 
-class Transcript(RetentionMixin, Base):
-    __tablename__ = "transcripts"
+class Document(TimestampMixin, RetentionMixin, Base):
+    __tablename__ = "documents"
+    __table_args__ = (Index("ix_documents_application_id", "application_id"),)
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
-    application_id: Mapped[str] = mapped_column(ForeignKey("applications.id"), nullable=False)
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
+    application_id: Mapped[UUID] = mapped_column(ForeignKey("applications.id"), nullable=False)
+    doc_type: Mapped[str] = mapped_column(String(32), nullable=False, default="transcript")
     storage_key: Mapped[str | None] = mapped_column(String(255), nullable=True)
     raw_text: Mapped[str | None] = mapped_column(Text, nullable=True)
 
-    application: Mapped[Application] = relationship(back_populates="transcripts")
+    application: Mapped[Application] = relationship(back_populates="documents")
+    extractions: Mapped[list["Extraction"]] = relationship(back_populates="document")
 
 
-class DecisionRecord(RetentionMixin, Base):
-    """Anonymous academic outcome kept after PII purge."""
+class Extraction(TimestampMixin, SoftDeleteMixin, Base):
+    __tablename__ = "extractions"
+    __table_args__ = (Index("ix_extractions_document_id", "document_id"),)
 
-    __tablename__ = "decision_records"
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
+    document_id: Mapped[UUID] = mapped_column(ForeignKey("documents.id"), nullable=False)
+    extractor_version: Mapped[str] = mapped_column(String(64), nullable=False, default="v1")
+    payload: Mapped[dict[str, Any]] = mapped_column(JsonType, nullable=False, default=dict)
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
-    application_id: Mapped[str] = mapped_column(ForeignKey("applications.id"), nullable=False)
+    document: Mapped[Document] = relationship(back_populates="extractions")
+
+
+class Match(TimestampMixin, SoftDeleteMixin, Base):
+    __tablename__ = "matches"
+    __table_args__ = (Index("ix_matches_application_id", "application_id"),)
+
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
+    application_id: Mapped[UUID] = mapped_column(ForeignKey("applications.id"), nullable=False)
+    source_course_code: Mapped[str] = mapped_column(String(64), nullable=False)
+    source_course_name: Mapped[str] = mapped_column(String(255), nullable=False)
+    target_course_id: Mapped[UUID | None] = mapped_column(ForeignKey("courses.id"), nullable=True)
+    target_course_code: Mapped[str] = mapped_column(String(64), nullable=False)
+    target_course_name: Mapped[str] = mapped_column(String(255), nullable=False)
+    content_score: Mapped[float | None] = mapped_column(Numeric(5, 4), nullable=True)
+    ects_score: Mapped[float | None] = mapped_column(Numeric(5, 4), nullable=True)
+
+    application: Mapped[Application] = relationship(back_populates="matches")
+    decisions: Mapped[list["Decision"]] = relationship(back_populates="match")
+
+
+class Decision(TimestampMixin, RetentionMixin, Base):
+    """Anonymous academic outcome kept after PII purge. Human review is required."""
+
+    __tablename__ = "decisions"
+    __table_args__ = (Index("ix_decisions_application_id", "application_id"),)
+
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
+    application_id: Mapped[UUID] = mapped_column(ForeignKey("applications.id"), nullable=False)
+    match_id: Mapped[UUID | None] = mapped_column(ForeignKey("matches.id"), nullable=True)
+    reviewer_user_id: Mapped[UUID | None] = mapped_column(ForeignKey("users.id"), nullable=True)
     source_course_code: Mapped[str] = mapped_column(String(64), nullable=False)
     source_course_name: Mapped[str] = mapped_column(String(255), nullable=False)
     target_course_code: Mapped[str] = mapped_column(String(64), nullable=False)
     target_course_name: Mapped[str] = mapped_column(String(255), nullable=False)
     outcome: Mapped[str] = mapped_column(String(64), nullable=False)
+    rationale: Mapped[str | None] = mapped_column(Text, nullable=True)
+    ai_suggested: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
 
     application: Mapped[Application] = relationship(back_populates="decisions")
+    match: Mapped[Match | None] = relationship(back_populates="decisions")
+
+
+class Report(TimestampMixin, SoftDeleteMixin, Base):
+    __tablename__ = "reports"
+    __table_args__ = (Index("ix_reports_application_id", "application_id"),)
+
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
+    application_id: Mapped[UUID] = mapped_column(ForeignKey("applications.id"), nullable=False)
+    generated_by_user_id: Mapped[UUID | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    storage_key: Mapped[str | None] = mapped_column(String(255), nullable=True)
+
+    application: Mapped[Application] = relationship(back_populates="reports")
+
+
+class AuditLog(Base):
+    """Append-only audit trail. Updates and deletes are blocked."""
+
+    __tablename__ = "audit_logs"
+    __table_args__ = (
+        Index("ix_audit_logs_created_at", "created_at"),
+        Index("ix_audit_logs_actor_user_id", "actor_user_id"),
+        Index("ix_audit_logs_resource", "resource_type", "resource_id"),
+    )
+
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
+    )
+    actor_user_id: Mapped[UUID | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    action: Mapped[str] = mapped_column(String(64), nullable=False)
+    resource_type: Mapped[str] = mapped_column(String(64), nullable=False)
+    resource_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    details: Mapped[dict[str, Any]] = mapped_column(JsonType, nullable=False, default=dict)
+
+
+class RegulationRule(TimestampMixin, SoftDeleteMixin, Base):
+    __tablename__ = "regulation_rules"
+    __table_args__ = (
+        UniqueConstraint("code", "version", name="uq_regulation_rules_code_version"),
+        Index("ix_regulation_rules_code_active", "code", "is_active"),
+    )
+
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
+    code: Mapped[str] = mapped_column(String(64), nullable=False)
+    version: Mapped[int] = mapped_column(Integer, nullable=False)
+    title: Mapped[str] = mapped_column(String(255), nullable=False)
+    payload: Mapped[dict[str, Any]] = mapped_column(JsonType, nullable=False, default=dict)
+    effective_from: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)

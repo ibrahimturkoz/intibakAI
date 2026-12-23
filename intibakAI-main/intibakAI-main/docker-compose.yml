@@ -17,6 +17,25 @@ services:
     networks:
       - intibak
 
+  pgbouncer:
+    image: edoburu/pgbouncer:v1.26.2-p0
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-intibak}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-intibak}
+      POOL_MODE: transaction
+      MAX_CLIENT_CONN: 200
+      DEFAULT_POOL_SIZE: 20
+      AUTH_TYPE: scram-sha-256
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-p", "5432"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - intibak
+
   redis:
     image: redis:7-alpine
     command: ["redis-server", "--appendonly", "yes"]
@@ -78,7 +97,10 @@ services:
       dockerfile: apps/api/Dockerfile
     environment:
       APP_ENV: ${APP_ENV:-development}
-      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-intibak}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-intibak}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-intibak}:${POSTGRES_PASSWORD}@pgbouncer:5432/${POSTGRES_DB:-intibak}
+      DB_POOL_SIZE: ${DB_POOL_SIZE:-5}
+      DB_MAX_OVERFLOW: ${DB_MAX_OVERFLOW:-5}
+      FIELD_ENCRYPTION_KEY: ${FIELD_ENCRYPTION_KEY:-}
       REDIS_URL: redis://redis:6379/0
       QDRANT_URL: http://qdrant:6333
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
@@ -90,6 +112,8 @@ services:
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
     depends_on:
       postgres:
+        condition: service_healthy
+      pgbouncer:
         condition: service_healthy
       redis:
         condition: service_healthy

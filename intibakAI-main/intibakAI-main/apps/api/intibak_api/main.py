@@ -8,6 +8,7 @@ from intibak_api.auth.base import AuthNotConfiguredError, Principal, Role
 from intibak_api.auth.deps import get_current_principal
 from intibak_api.auth.factory import create_auth_provider
 from intibak_api.config import Settings, get_settings
+from intibak_api.crypto.fields import configure_field_encryption
 from intibak_api.llm.factory import create_llm_provider
 from intibak_api.logging import configure_logging
 from intibak_api.observability import (
@@ -26,6 +27,8 @@ class MockLoginRequest(BaseModel):
 def create_app(settings: Settings | None = None) -> FastAPI:
     resolved = settings or get_settings()
     configure_logging(resolved.log_level)
+    if resolved.field_encryption_key:
+        configure_field_encryption(resolved.field_encryption_key)
     setup_sentry(resolved)
 
     app = FastAPI(title="IntibakAI API", version="0.1.0")

@@ -1,6 +1,8 @@
 services:
   postgres:
     ports: []
+  pgbouncer:
+    ports: []
   redis:
     ports: []
   qdrant:

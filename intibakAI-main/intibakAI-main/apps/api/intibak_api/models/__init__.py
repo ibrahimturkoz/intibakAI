@@ -1,4 +1,36 @@
+import intibak_api.audit as _audit  # noqa: F401  # registers append-only listeners
 from intibak_api.models.base import Base
-from intibak_api.models.entities import Application, DecisionRecord, Student, Transcript
+from intibak_api.models.entities import (
+    Application,
+    AuditLog,
+    Course,
+    Decision,
+    Document,
+    Extraction,
+    Institution,
+    Match,
+    Program,
+    RegulationRule,
+    Report,
+    Role,
+    Syllabus,
+    User,
+)
 
-__all__ = ["Application", "Base", "DecisionRecord", "Student", "Transcript"]
+__all__ = [
+    "Application",
+    "AuditLog",
+    "Base",
+    "Course",
+    "Decision",
+    "Document",
+    "Extraction",
+    "Institution",
+    "Match",
+    "Program",
+    "RegulationRule",
+    "Report",
+    "Role",
+    "Syllabus",
+    "User",
+]
