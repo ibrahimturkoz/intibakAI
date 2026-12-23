@@ -1,0 +1,11 @@
+# Faz 11 – Test & Kalite (her fazda sürer)
+- [ ] Birim testleri (kural motoru, AKTS hesabı %100'e yakın kapsam)
+- [ ] Entegrasyon testleri (API + DB + kuyruk, testcontainers)
+- [ ] Yetki matrisi testleri (rol × endpoint)
+- [ ] E2E (Playwright): başvuru → analiz → komisyon onayı → rapor
+- [ ] AI değerlendirme seti + regresyon eşiği (bkz. Faz 06)
+- [ ] Zararlı girdi seti: bozuk PDF, dev dosya, injection metinleri, Unicode hileleri
+- [ ] Erişilebilirlik (axe) ve görsel regresyon
+- [ ] Kapsam raporu CI'da; eşik altında build düşer
+- [ ] Hata bütçesi ve bilinen sorunlar listesi
+- [ ] Pilot: gerçek komisyonla paralel çalıştır; AI önerisi vs. insan kararı karşılaştır

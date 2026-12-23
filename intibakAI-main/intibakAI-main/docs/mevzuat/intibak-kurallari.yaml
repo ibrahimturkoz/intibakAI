@@ -1,0 +1,171 @@
+# Sürümlü intibak/muafiyet kural tablosu. Uygulama bu dosyayı okur; eşikler koda gömülmez.
+# Kaynak PDF'ler değişirse version artırılır.
+
+version: "1.0.0"
+effective_from: "2023-2024"
+retrieved_at: "2026-12-23"
+sources:
+  - id: baru-yonerge
+    title: Bartın Üniversitesi Muafiyet ve İntibak İşlemleri Yönergesi
+    url: https://cdn.bartin.edu.tr/ee/99f051a302dfb27d8492ccdf15f6d201/muafiyetislemleriyonergesi20232024.pdf
+    in_force_from: "2023-2024"
+  - id: baru-egitim-yonetmelik
+    title: Bartın Üniversitesi Önlisans ve Lisans Eğitim Öğretim ve Sınav Yönetmeliği md. 12
+    url: https://cdn.bartin.edu.tr/felsefe/e11581de06629bf29a12b23c11b9b8ca/onlisansvelisansegitimogretimvesinavyonetmeligi.pdf
+  - id: yok-gecis
+    title: YÖK Önlisans ve Lisans Programlar Arasında Geçiş Yönetmeliği md. 8
+    url: https://www.mevzuat.gov.tr/MevzuatMetin/yonetmelik/7.5.13948.pdf
+    note: RG-28/2/2026-33182 değişiklikleri md. 8/1-2 için; intibak komisyonu md. 8/3
+  - id: yok-dgs
+    title: MYO ve Açıköğretim Önlisans Mezunlarının Lisans Öğrenimine Devamları Yönetmeliği md. 9
+    url: https://www.mevzuat.gov.tr/anasayfa/MevzuatFihristDetayIframe?MevzuatNo=8315&MevzuatTertip=5&MevzuatTur=7
+
+defaults:
+  min_content_overlap_ratio: 0.75
+  max_ects_deficit: 1
+  max_exempt_ects_ratio: 0.50
+  min_grade_letter_ug: CC
+  min_grade_coeff_ug: 2.00
+  min_grade_letter_phd: CB
+  min_grade_coeff_phd: 2.50
+  course_age_years: 4
+  max_merged_source_courses: 2
+  one_source_maps_to_many_targets: false
+  human_decision_required: true
+
+rules:
+  - id: R-SCOPE-01
+    source: baru-yonerge
+    madde: "2"
+    text: Yalnızca YÖK tarafından tanınan yükseköğretim kurumunda başarılmış dersler kapsamdadır.
+  - id: R-APP-01
+    source: baru-yonerge
+    madde: "5/1"
+    text: İlk kayıt olunan yılın ders ekleme-silme haftasına kadar başvuru. DGS ve ek kontenjan: kayıttan itibaren 5 iş günü.
+  - id: R-APP-02
+    source: baru-yonerge
+    madde: "5/2"
+    text: Önlisans/lisans: mezuniyet veya ilişik kesmeden itibaren 4 yıl. Af, Türk Dili, Yabancı Dil, AİİT için süre aranmaz.
+  - id: R-APP-03
+    source: baru-yonerge
+    madde: "5/3"
+    text: Hazırlık sonrası programa başlanan yılın 2. haftası sonuna kadar başvuru.
+  - id: R-APP-04
+    source: baru-yonerge
+    madde: "5/4"
+    text: Süresi dışında veya eksik evrak kabul edilmez.
+  - id: R-APP-05
+    source: baru-yonerge
+    madde: "5/5"
+    text: Aynı programa ait transkriptle bir kez başvuru. Sonradan talep veya iptal yok; programa sonradan eklenen ders hariç.
+  - id: R-APP-06
+    source: baru-yonerge
+    madde: "5/6"
+    text: YÖK denkliği olmayan yurt dışı ders için işlem yapılmaz.
+  - id: R-APP-07
+    source: baru-yonerge
+    madde: "5/7"
+    text: Lisans tamamlama kaydında önceki derslerden muafiyet yok.
+  - id: R-APP-08
+    source: baru-yonerge
+    madde: "5/8"
+    text: Lisansüstü bilimsel hazırlık, kredisiz, zorunlu ve başarılı dersler için muafiyet veya transkriptten çıkarma yok.
+    note: Metin "zorunlu dersler ve başarılı dersler" ifadesi belirsiz; komisyon yorumu gerekir.
+    needs_human: true
+  - id: R-APP-09
+    source: baru-yonerge
+    madde: "5/9"
+    text: Tezsiz YL, ikinci öğretim ve uzaktan öğretim lisansüstü programlarda muafiyet yok.
+  - id: R-APP-10
+    source: baru-yonerge
+    madde: "5/10"
+    text: Lisansüstü ders, lisans veya önlisansa intibak edilmez.
+  - id: R-APP-11
+    source: baru-yonerge
+    madde: "5/12"
+    text: Transkript zorunlu. Farklı dilde alınan ders için onaylı Türkçe içerik ve transkript.
+  - id: R-DOC-01
+    source: baru-egitim-yonetmelik
+    madde: "12/6"
+    text: Muafiyet; içerik, kredi ve başarı notuna göre yönetim kurulunca karara bağlanır.
+  - id: R-EVAL-01
+    source: baru-yonerge
+    madde: "6/1"
+    text: Komisyon 5 iş günü içinde değerlendirir; birim YK karara bağlar.
+  - id: R-EVAL-02
+    source: baru-yonerge
+    madde: "6/3"
+    text: Zorunlu ve seçmeli dersler için talep edilebilir. Alan dışı başarılar GKS veya bölüm dışı seçmeli grubuna alınabilir.
+  - id: R-EVAL-03
+    source: baru-yonerge
+    madde: "6/4"
+    text: Önşartlı derste önşart tamamlanmadan muafiyet değerlendirilmez.
+  - id: R-EVAL-04
+    source: baru-yonerge
+    madde: "6/5"
+    text: Muaf olunan toplam AKTS, program AKTS toplamının %50'sini geçemez. Aşımda notu yüksek dersler seçilir. İstisna: birim YK.
+    params: { max_exempt_ects_ratio: 0.50 }
+  - id: R-EVAL-05
+    source: baru-yonerge
+    madde: "6/10"
+    text: AKTS en çok 1 eksik olabilir; içerik en az %75 uyumlu. Erasmus gidenlerde %75 şartı aranmaz.
+    params: { max_ects_deficit: 1, min_content_overlap_ratio: 0.75, erasmus_content_exempt: true }
+  - id: R-EVAL-06
+    source: baru-yonerge
+    madde: "6/11"
+    text: Önlisans, lisans, YL için en az CC (2.00); doktora için en az CB (2.50). BARÜ geçme notunun altında kalan ders muaf edilmez.
+  - id: R-EVAL-07
+    source: baru-yonerge
+    madde: "6/12"
+    text: İçerik uyumluysa en fazla iki ders birleştirilir; ortalama muafiyet notudur; md. 6/11 şartı aranır.
+    params: { max_merged_source_courses: 2 }
+  - id: R-EVAL-08
+    source: baru-yonerge
+    madde: "6/13"
+    text: Bir kaynak ders, hedef programda birden fazla derse karşılık sayılamaz.
+  - id: R-EVAL-09
+    source: baru-yonerge
+    madde: "6/14"
+    text: Ders adlarının birebir aynı olması gerekmez.
+  - id: R-EVAL-10
+    source: baru-yonerge
+    madde: "6/16"
+    text: Muaf notlar GANO'ya katılır. Dönüşüm yönerge Tablo 1 (önlisans-lisans) ve Tablo 2 (lisansüstü).
+  - id: R-EVAL-11
+    source: baru-yonerge
+    madde: "6/17"
+    text: Önce 100'lük not. Harf ise kaynak aralığın üst sınırı. Yoksa YÖK 4'lük-100'lük tablo. Yalnızca başarılı yazıyorsa CC veya YT.
+  - id: R-INT-DGS
+    source: yok-dgs
+    madde: "9"
+    text: DGS ile gelenlere eşdeğer önlisans derslerinden muafiyet; AKTS'ye göre alması gereken dersler belirlenir.
+  - id: R-INT-YG
+    source: yok-gecis
+    madde: "8/3"
+    text: Yatay geçişte komisyon, senato esaslarına göre yarıyıl/sınıf intibakı, intibak programı ve muaf dersleri belirler.
+  - id: R-INT-YG-NOT
+    source: yok-gecis
+    madde: "8/10"
+    text: Yatay geçişte önceki başarılı ders notları transkripte işlenir ve ortalamaya katılır.
+  - id: R-INT-BARU
+    source: baru-yonerge
+    madde: "8/1-2"
+    text: Kurumlar arası yatay geçişte intibak, geçilen sınıfın ilgili yarıyılına yapılır.
+  - id: R-COMM-01
+    source: baru-yonerge
+    madde: "10"
+    text: Komisyon en az 3 öğretim elemanı; üye tamsayısı; oy çokluğu; çekimser yok.
+  - id: R-COMM-02
+    source: baru-yonerge
+    madde: "11"
+    text: İlan tarihinden itibaren 3 iş günü itiraz; 3 iş günü içinde yeniden değerlendirme.
+
+grade_table_ug:
+  - { min: 85, max: 100, letter: AA, coeff: 4.00 }
+  - { min: 75, max: 84, letter: BA, coeff: 3.50 }
+  - { min: 65, max: 74, letter: BB, coeff: 3.00 }
+  - { min: 60, max: 64, letter: CB, coeff: 2.50 }
+  - { min: 55, max: 59, letter: CC, coeff: 2.00 }
+  - { min: 50, max: 54, letter: DC, coeff: 1.50 }
+  - { min: 45, max: 49, letter: DD, coeff: 1.00 }
+  - { min: 0, max: 44, letter: FF, coeff: 0.00 }
