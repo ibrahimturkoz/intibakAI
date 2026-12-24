@@ -13,13 +13,21 @@ python -m intibak_api.ops.cli backup --out ./data/backups
 
 ## Geri yükleme tatbikatı
 
-Ayrı, boş bir doğrulama veritabanına yükle:
+Ayrı, boş bir doğrulama veritabanına yükle (`--target-url` veya `RESTORE_DATABASE_URL`; `DATABASE_URL` ile aynı veritabanı reddedilir):
 
 ```bash
-python -m intibak_api.ops.cli restore-test --dump ./data/backups/intibak-YYYYMMDD.dump
+python -m intibak_api.ops.cli restore-test \
+  --dump ./data/backups/intibak-YYYYMMDDTHHMMSSZ.dump \
+  --target-url postgresql+psycopg://USER:PASS@HOST:5432/intibak_restore
 ```
 
-Kontrol: tablo sayısı, örnek başvuru satırı, `audit_logs` satır sayısı yedekle aynı olmalı.
+Komut, kaynak ve geri yüklenen veritabanındaki tüm tabloların satır sayılarını karşılaştırır; fark varsa hata verir, yoksa `restore_ok=1` yazar.
+
+## Tatbikat kaydı
+
+| Tarih | Ortam | Sonuç |
+|---|---|---|
+| 2026-12-24 | Yerel PostgreSQL 16.16 | `alembic upgrade head` → `downgrade base` → `upgrade head` başarılı; `alembic check` fark yok; seed → `backup` → `restore-test` tüm tablolarda satır sayıları eşit |
 
 ## Önkoşul
 

@@ -1,10 +1,19 @@
 import argparse
+import os
 from pathlib import Path
+
+from sqlalchemy.engine import make_url
 
 from intibak_api.config import get_settings
 from intibak_api.crypto.fields import configure_field_encryption
 from intibak_api.db import init_db, make_engine, make_session_factory
-from intibak_api.ops.backup import BackupError, backup_database, restore_database
+from intibak_api.ops.backup import (
+    BackupError,
+    backup_database,
+    compare_row_counts,
+    restore_database,
+    table_row_counts,
+)
 from intibak_api.ops.explain import explain_application_indexes, plans_use_indexes
 from intibak_api.seed import seed_fake_data
 
@@ -14,6 +23,7 @@ def main() -> None:
     parser.add_argument("command", choices=("seed", "explain", "backup", "restore-test"))
     parser.add_argument("--dump", default="")
     parser.add_argument("--out", default="./data/backups")
+    parser.add_argument("--target-url", default=os.environ.get("RESTORE_DATABASE_URL", ""))
     args = parser.parse_args()
 
     settings = get_settings()
@@ -56,11 +66,28 @@ def main() -> None:
     dump = Path(args.dump)
     if not dump.exists():
         raise SystemExit("restore-test requires --dump")
+    target_url = args.target_url
+    if not target_url:
+        raise SystemExit("restore-test requires --target-url (separate, empty database)")
+    if _db_identity(target_url) == _db_identity(settings.database_url):
+        raise SystemExit("restore-test target must differ from DATABASE_URL")
     try:
-        restore_database(_libpq_url(settings.database_url), dump)
+        restore_database(_libpq_url(target_url), dump)
     except BackupError as exc:
         raise SystemExit(str(exc)) from exc
+    target_engine = make_engine(target_url)
+    try:
+        problems = compare_row_counts(table_row_counts(engine), table_row_counts(target_engine))
+    finally:
+        target_engine.dispose()
+    if problems:
+        raise SystemExit("restore verification failed:\n" + "\n".join(problems))
     print("restore_ok=1")
+
+
+def _db_identity(database_url: str) -> tuple[str | None, int | None, str | None]:
+    url = make_url(database_url)
+    return (url.host, url.port, url.database)
 
 
 def _libpq_url(database_url: str) -> str:
