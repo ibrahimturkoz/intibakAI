@@ -20,6 +20,12 @@ dependencies = [
     "opentelemetry-api==1.46.2",
     "opentelemetry-sdk==1.46.2",
     "opentelemetry-instrumentation-fastapi==0.67b2",
+    "arq==0.25.0",
+    "minio==7.2.20",
+    "pymupdf==2.3",
+    "pytesseract==0.3.13",
+    "opencv-python-headless==5.1.0.95",
+    "pillow==13.0.0",
 ]
 
 [project.optional-dependencies]
