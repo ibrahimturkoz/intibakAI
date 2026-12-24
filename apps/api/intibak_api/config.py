@@ -68,6 +68,13 @@ class Settings(BaseSettings):
     upload_max_image_pixels: int = Field(default=40_000_000, ge=1_000_000)
     quota_max_files_per_user: int = Field(default=20, ge=1)
     quota_max_bytes_per_user: int = Field(default=200 * 1024 * 1024, ge=1024)
+
+    ocr_languages: str = "tur+eng"
+    ocr_dpi: int = Field(default=300, ge=150, le=400)
+    ocr_min_text_chars: int = Field(default=40, ge=1)
+    ocr_timeout_seconds: int = Field(default=60, ge=5)
+    extraction_review_threshold: float = Field(default=0.75, ge=0.0, le=1.0)
+    llm_max_input_chars: int = Field(default=20_000, ge=1000)
     field_encryption_key: str = ""
     db_pool_size: int = Field(default=5, ge=1)
     db_max_overflow: int = Field(default=5, ge=0)
