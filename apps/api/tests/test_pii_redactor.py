@@ -25,6 +25,12 @@ def test_redact_text_masks_identity_fields() -> None:
     assert "AKTS 6" in redacted
 
 
+def test_labeled_name_does_not_swallow_next_line() -> None:
+    redacted = PIIRedactor().redact_text("Full Name: Sample Student\nCENG 211 Data Structures")
+    assert "Sample Student" not in redacted
+    assert "CENG 211 Data Structures" in redacted
+
+
 def test_sanitize_for_llm_keeps_only_course_fields() -> None:
     redactor = PIIRedactor()
     payload = {

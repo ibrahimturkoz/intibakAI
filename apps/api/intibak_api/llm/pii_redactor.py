@@ -13,8 +13,8 @@ STUDENT_NO_RE = re.compile(
 )
 LABELED_NAME_RE = re.compile(
     r"(?i)((?:adı?\s*soyadı?|ad\s*soyad|(?:öğrenci|ogrenci)(?:nin)?\s*adı|"
-    r"full\s*name|name)\s*[:\-]\s*)"
-    r"([A-Za-zÀ-ÿĞÜŞİÖÇğüşıöç]+(?:\s+[A-Za-zÀ-ÿĞÜŞİÖÇğüşıöç]+){0,3})"
+    r"full\s*name|name)[ \t]*[:\-][ \t]*)"
+    r"([A-Za-zÀ-ÿĞÜŞİÖÇğüşıöç]+(?:[ \t]+[A-Za-zÀ-ÿĞÜŞİÖÇğüşıöç]+){0,3})"
 )
 
 LLM_ALLOWED_KEYS = frozenset(
