@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Literal
+from typing import Any, Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -48,6 +48,15 @@ class UploadUrlResponse(BaseModel):
     fields: dict[str, str]
     expires_at: datetime
     max_bytes: int
+
+
+class ExtractionOut(BaseModel):
+    document_id: UUID
+    extractor_version: str
+    confidence: float | None
+    needs_review: bool
+    created_at: datetime
+    payload: dict[str, Any]
 
 
 class DocumentOut(BaseModel):

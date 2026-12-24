@@ -1,10 +1,13 @@
+import time
+from collections.abc import Iterator
 from typing import Annotated, cast
 from uuid import UUID
 
 import anyio.from_thread
 from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi.responses import StreamingResponse
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, sessionmaker
 
 from intibak_api.audit import append_audit_log
 from intibak_api.auth.base import Principal
@@ -18,11 +21,13 @@ from intibak_api.authz.rbac import (
 from intibak_api.config import Settings
 from intibak_api.documents.queue import JobQueue
 from intibak_api.documents.schemas import (
+    TERMINAL_STATUSES,
     DocumentOut,
+    ExtractionOut,
     UploadUrlRequest,
     UploadUrlResponse,
 )
-from intibak_api.models.entities import Application, Document, User
+from intibak_api.models.entities import Application, Document, Extraction, User
 from intibak_api.storage.base import INCOMING_PREFIX, UploadPresigner
 
 router = APIRouter(tags=["documents"])
@@ -174,3 +179,68 @@ def complete_upload(
 @router.get("/documents/{document_id}")
 def get_document(document_id: UUID, principal: CanRead, db: Db) -> DocumentOut:
     return DocumentOut.of(load_document(db, document_id, principal))
+
+
+@router.get("/documents/{document_id}/extraction")
+def get_extraction(document_id: UUID, principal: CanRead, db: Db) -> ExtractionOut:
+    document = load_document(db, document_id, principal)
+    extraction = db.scalar(
+        select(Extraction)
+        .where(Extraction.document_id == document.id)
+        .where(Extraction.deleted_at.is_(None))
+        .order_by(Extraction.created_at.desc())
+        .limit(1)
+    )
+    if extraction is None:
+        raise _NOT_FOUND
+    return ExtractionOut(
+        document_id=document.id,
+        extractor_version=extraction.extractor_version,
+        confidence=float(extraction.confidence) if extraction.confidence is not None else None,
+        needs_review=extraction.needs_review,
+        created_at=extraction.created_at,
+        payload=extraction.payload,
+    )
+
+
+def _sse(event: str, data: str) -> str:
+    return f"event: {event}\ndata: {data}\n\n"
+
+
+def _progress_stream(
+    factory: sessionmaker[Session], document_id: UUID, settings: Settings
+) -> Iterator[str]:
+    deadline = time.monotonic() + settings.sse_max_duration_seconds
+    last_sent = ""
+    yield f"retry: {int(settings.sse_poll_interval_seconds * 1000) * 3}\n\n"
+    while True:
+        with factory() as db:
+            document = db.get(Document, document_id)
+            snapshot = DocumentOut.of(document) if document else None
+        if snapshot is None:
+            yield _sse("error", '{"detail":"not_found"}')
+            return
+        data = snapshot.model_dump_json()
+        if data != last_sent:
+            yield _sse("progress", data)
+            last_sent = data
+        if snapshot.status in TERMINAL_STATUSES:
+            yield _sse("done", data)
+            return
+        if time.monotonic() >= deadline:
+            yield _sse("timeout", '{"detail":"reconnect"}')
+            return
+        time.sleep(settings.sse_poll_interval_seconds)
+
+
+@router.get("/documents/{document_id}/events")
+def document_events(
+    document_id: UUID, request: Request, principal: CanRead, db: Db
+) -> StreamingResponse:
+    document = load_document(db, document_id, principal)
+    factory = cast(sessionmaker[Session], request.app.state.session_factory)
+    return StreamingResponse(
+        _progress_stream(factory, document.id, _settings(request)),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )

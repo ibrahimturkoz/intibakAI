@@ -42,6 +42,8 @@ ROUTE_POLICY: dict[tuple[str, str], tuple[frozenset[Role], dict[str, Any] | None
     ),
     ("GET", "/documents/{document_id}"): (DOCUMENT_READERS, None),
     ("POST", "/documents/{document_id}/complete"): (frozenset({"student"}), None),
+    ("GET", "/documents/{document_id}/extraction"): (DOCUMENT_READERS, None),
+    ("GET", "/documents/{document_id}/events"): (DOCUMENT_READERS, None),
 }
 
 

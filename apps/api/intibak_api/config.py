@@ -69,6 +69,9 @@ class Settings(BaseSettings):
     quota_max_files_per_user: int = Field(default=20, ge=1)
     quota_max_bytes_per_user: int = Field(default=200 * 1024 * 1024, ge=1024)
 
+    sse_poll_interval_seconds: float = Field(default=1.0, ge=0.05, le=10.0)
+    sse_max_duration_seconds: int = Field(default=300, ge=1, le=900)
+
     clamav_host: str = "localhost"
     clamav_port: int = Field(default=3310, ge=1, le=65535)
     clamav_timeout_seconds: int = Field(default=60, ge=1)
