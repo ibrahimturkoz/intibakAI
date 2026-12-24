@@ -24,6 +24,10 @@ services:
       AUTH_MODE: sso
       LLM_PROVIDER: ${LLM_PROVIDER:-mock}
     ports: []
+  worker:
+    restart: unless-stopped
+    environment:
+      APP_ENV: production
   web:
     restart: unless-stopped
     ports:

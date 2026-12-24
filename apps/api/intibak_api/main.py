@@ -15,6 +15,7 @@ from intibak_api.auth.service import AuthFlowError, build_auth_service
 from intibak_api.config import Settings, get_settings
 from intibak_api.crypto.fields import configure_field_encryption
 from intibak_api.db import make_engine, make_session_factory
+from intibak_api.documents.queue import ArqJobQueue
 from intibak_api.documents.routes import router as documents_router
 from intibak_api.llm.factory import create_llm_provider
 from intibak_api.logging import configure_logging
@@ -59,6 +60,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.auth_provider = create_auth_provider(resolved, app.state.auth_service)
     app.state.llm_provider = create_llm_provider(resolved)
     app.state.storage = create_storage(resolved)
+    app.state.job_queue = ArqJobQueue(resolved.redis_url)
 
     @app.exception_handler(AuthFlowError)
     def auth_flow_error(_: Request, exc: AuthFlowError) -> JSONResponse:

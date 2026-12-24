@@ -12,6 +12,7 @@ from intibak_api.documents.extraction import (
 )
 from intibak_api.documents.files import SanitizedFile
 from intibak_api.documents.ocr import PageText
+from intibak_api.llm.base import ProviderNotConfiguredError
 from intibak_api.llm.mock import MockLLMProvider
 from intibak_api.llm.pii_redactor import is_valid_tckn
 
@@ -148,6 +149,18 @@ def test_falls_back_to_parser_and_flags_low_confidence() -> None:
     assert outcome.needs_review is True
     assert all(c["needs_review"] for c in outcome.payload["courses"])
     assert progress == [65, 85]
+
+
+def test_unconfigured_provider_falls_back_to_parser() -> None:
+    class StubLLM:
+        name = "stub"
+
+        def complete(self, prompt: str) -> str:
+            raise ProviderNotConfiguredError("stub")
+
+    outcome = TranscriptExtractor(StubLLM(), Settings()).extract(_pdf(), lambda _: None)
+    assert outcome.payload["source"] == "heuristic"
+    assert len(outcome.payload["courses"]) == 3
 
 
 def test_empty_document_needs_review() -> None:

@@ -17,6 +17,9 @@ services:
       AUTH_MODE: mock
     ports:
       - "8000:8000"
+  worker:
+    environment:
+      APP_ENV: staging
   web:
     ports:
       - "3000:3000"

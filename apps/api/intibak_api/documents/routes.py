@@ -1,6 +1,7 @@
 from typing import Annotated, cast
 from uuid import UUID
 
+import anyio.from_thread
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -15,6 +16,7 @@ from intibak_api.authz.rbac import (
     require_permission,
 )
 from intibak_api.config import Settings
+from intibak_api.documents.queue import JobQueue
 from intibak_api.documents.schemas import (
     DocumentOut,
     UploadUrlRequest,
@@ -140,6 +142,33 @@ def create_upload_url(
         expires_at=upload.expires_at,
         max_bytes=settings.upload_max_bytes,
     )
+
+
+@router.post("/documents/{document_id}/complete", status_code=status.HTTP_202_ACCEPTED)
+def complete_upload(
+    document_id: UUID,
+    request: Request,
+    principal: CanUpload,
+    db: Db,
+) -> DocumentOut:
+    document = load_document(db, document_id, principal)
+    if document.status != "pending_upload":
+        raise HTTPException(status.HTTP_409_CONFLICT, detail="already_submitted")
+    if not document.storage_key or not request.app.state.storage.exists(document.storage_key):
+        raise HTTPException(status.HTTP_409_CONFLICT, detail="upload_missing")
+    document.status = "queued"
+    document.progress = 5
+    append_audit_log(
+        db,
+        action="document.queued",
+        resource_type="document",
+        resource_id=str(document.id),
+        actor_user_id=document.application.user_id,
+    )
+    db.commit()
+    queue = cast(JobQueue, request.app.state.job_queue)
+    anyio.from_thread.run(queue.enqueue_document, document.id)
+    return DocumentOut.of(document)
 
 
 @router.get("/documents/{document_id}")

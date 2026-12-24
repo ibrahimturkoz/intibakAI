@@ -11,7 +11,7 @@ from intibak_api.config import Settings
 from intibak_api.documents.files import SanitizedFile
 from intibak_api.documents.ocr import PageText, extract_pages, readability_score
 from intibak_api.documents.schemas import FAIR_READABILITY
-from intibak_api.llm.base import LLMProvider
+from intibak_api.llm.base import LLMProvider, ProviderNotConfiguredError
 from intibak_api.llm.pii_redactor import PIIRedactor
 
 EXTRACTOR_VERSION = "transcript-v1"
@@ -204,7 +204,10 @@ class TranscriptExtractor:
         secondary: list[CourseRow] = []
         table = minimize_for_llm(pages, self._settings.llm_max_input_chars)
         if table:
-            parsed = parse_llm_output(self._llm.complete(build_prompt(table)))
+            try:
+                parsed = parse_llm_output(self._llm.complete(build_prompt(table)))
+            except ProviderNotConfiguredError:
+                parsed = None
             if parsed is not None and parsed.courses:
                 source, primary, secondary = "llm", parsed.courses, heuristic
         report(85)

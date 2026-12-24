@@ -69,6 +69,15 @@ class Settings(BaseSettings):
     quota_max_files_per_user: int = Field(default=20, ge=1)
     quota_max_bytes_per_user: int = Field(default=200 * 1024 * 1024, ge=1024)
 
+    clamav_host: str = "localhost"
+    clamav_port: int = Field(default=3310, ge=1, le=65535)
+    clamav_timeout_seconds: int = Field(default=60, ge=1)
+    worker_max_tries: int = Field(default=3, ge=1, le=10)
+    worker_retry_backoff_seconds: int = Field(default=15, ge=1)
+    worker_job_timeout_seconds: int = Field(default=300, ge=30)
+    worker_max_jobs: int = Field(default=2, ge=1)
+    worker_memory_limit_mb: int = Field(default=1536, ge=256)
+
     ocr_languages: str = "tur+eng"
     ocr_dpi: int = Field(default=300, ge=150, le=400)
     ocr_min_text_chars: int = Field(default=40, ge=1)

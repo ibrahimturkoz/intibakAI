@@ -41,6 +41,7 @@ ROUTE_POLICY: dict[tuple[str, str], tuple[frozenset[Role], dict[str, Any] | None
         {"content_type": "application/pdf", "size_bytes": 10},
     ),
     ("GET", "/documents/{document_id}"): (DOCUMENT_READERS, None),
+    ("POST", "/documents/{document_id}/complete"): (frozenset({"student"}), None),
 }
 
 
