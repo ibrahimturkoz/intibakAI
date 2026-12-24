@@ -13,7 +13,7 @@ from intibak_api.audit import append_audit_log
 from intibak_api.auth import totp
 from intibak_api.auth.base import MFA_REQUIRED_ROLES, Principal, Role
 from intibak_api.auth.captcha import CaptchaVerifier, create_captcha_verifier
-from intibak_api.auth.mailer import Mailer, OutboxMailer
+from intibak_api.auth.mailer import Mailer, create_mailer
 from intibak_api.auth.passwords import (
     BreachChecker,
     HIBPBreachChecker,
@@ -24,7 +24,7 @@ from intibak_api.auth.passwords import (
     needs_rehash,
     verify_password,
 )
-from intibak_api.auth.ratelimit import InMemoryRateLimiter, RateLimiter
+from intibak_api.auth.ratelimit import RateLimiter, create_rate_limiter
 from intibak_api.config import Settings
 from intibak_api.models.auth import AuthSession, Credential, OneTimeToken
 from intibak_api.models.entities import Role as RoleRow
@@ -587,7 +587,7 @@ def build_auth_service(settings: Settings, session_factory: sessionmaker[Session
         settings,
         session_factory,
         breach_checker=HIBPBreachChecker() if settings.hibp_enabled else NullBreachChecker(),
-        mailer=OutboxMailer(),
-        limiter=InMemoryRateLimiter(),
+        mailer=create_mailer(settings),
+        limiter=create_rate_limiter(settings),
         captcha=create_captcha_verifier(settings),
     )

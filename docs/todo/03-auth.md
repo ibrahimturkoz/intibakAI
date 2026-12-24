@@ -4,9 +4,9 @@
 - [x] Oturum: HttpOnly/Secure/SameSite çerez, access + refresh rotasyonu, çıkışta iptal
 - [x] MFA (TOTP/WebAuthn) – akademisyen ve admin için zorunlu — TOTP; WebAuthn sonraki iterasyon
 - [x] RBAC: öğrenci / komisyon üyesi / fakülte yöneticisi / sistem admin; kaynak sahipliği kontrolü (IDOR testi)
-- [ ] Rate limit ve brute-force koruması (IP + hesap), bot koruması (Turnstile/hCaptcha) (Bekliyor: Turnstile/hCaptcha secret anahtarı; rate limit + doğrulayıcı hazır, çok worker için Redis store)
-- [ ] E-posta doğrulama, güvenli parola sıfırlama (tek kullanımlık, kısa ömürlü token) (Bekliyor: SMTP ayarı; token akışı hazır, şimdilik `OutboxMailer`)
-- [ ] Oturum listesi / uzaktan çıkış; şüpheli giriş bildirimi (Bekliyor: SMTP ayarı; liste, uzaktan çıkış ve yeni cihaz tespiti hazır)
+- [x] Rate limit ve brute-force koruması (IP + hesap), bot koruması (Turnstile/hCaptcha) — çok worker için `RATE_LIMIT_BACKEND=redis` (Deploy: `CAPTCHA_SECRET_KEY` secret manager'dan girilecek)
+- [x] E-posta doğrulama, güvenli parola sıfırlama (tek kullanımlık, kısa ömürlü token) — `MAIL_BACKEND=smtp` (STARTTLS/SSL); production'da outbox reddedilir (Deploy: kurum SMTP bilgileri girilecek)
+- [x] Oturum listesi / uzaktan çıkış; şüpheli giriş bildirimi — yeni cihaz girişinde SMTP ile bildirim (Deploy: kurum SMTP bilgileri girilecek)
 - [x] Giriş/yetki olayları audit log'a
 - [x] Yetki matrisi testleri (her rol × her endpoint)
 ## Bitti Tanımı

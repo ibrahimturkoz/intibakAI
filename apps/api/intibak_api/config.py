@@ -40,6 +40,14 @@ class Settings(BaseSettings):
     login_window_seconds: int = Field(default=900, ge=60)
     captcha_provider: Literal["none", "turnstile", "hcaptcha"] = "none"
     captcha_secret_key: str = ""
+    rate_limit_backend: Literal["memory", "redis"] = "memory"
+    mail_backend: Literal["outbox", "smtp"] = "outbox"
+    smtp_host: str = ""
+    smtp_port: int = Field(default=587, ge=1, le=65535)
+    smtp_security: Literal["starttls", "ssl"] = "starttls"
+    smtp_username: str = ""
+    smtp_password: str = ""
+    smtp_from: str = ""
 
     retention_days: int = Field(default=90, ge=1)
     storage_path: str = "./uploads"
