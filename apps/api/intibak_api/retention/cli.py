@@ -2,7 +2,7 @@ from intibak_api.config import get_settings
 from intibak_api.crypto.fields import configure_field_encryption
 from intibak_api.db import init_db, make_engine, make_session_factory
 from intibak_api.retention.anonymize import anonymize_expired_records
-from intibak_api.storage.local import LocalFileStorage
+from intibak_api.storage.factory import create_storage
 
 
 def main() -> None:
@@ -16,7 +16,7 @@ def main() -> None:
     )
     init_db(engine)
     session_factory = make_session_factory(engine)
-    storage = LocalFileStorage(settings.storage_path)
+    storage = create_storage(settings)
     with session_factory() as session:
         count = anonymize_expired_records(session, storage)
     print(f"anonymized_applications={count}")

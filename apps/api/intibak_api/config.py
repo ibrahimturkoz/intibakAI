@@ -50,7 +50,19 @@ class Settings(BaseSettings):
     smtp_from: str = ""
 
     retention_days: int = Field(default=90, ge=1)
+    storage_backend: Literal["local", "s3"] = "local"
     storage_path: str = "./uploads"
+    s3_endpoint: str = "http://localhost:9000"
+    s3_public_endpoint: str = ""
+    s3_access_key: str = ""
+    s3_secret_key: str = ""
+    s3_bucket: str = "intibak-private"
+    s3_region: str = "us-east-1"
+    s3_sse_enabled: bool = True
+    upload_url_ttl_seconds: int = Field(default=300, ge=60, le=900)
+    incoming_object_ttl_days: int = Field(default=1, ge=1)
+    quarantine_object_ttl_days: int = Field(default=30, ge=1)
+    clean_object_max_age_days: int = Field(default=365, ge=1)
     field_encryption_key: str = ""
     db_pool_size: int = Field(default=5, ge=1)
     db_max_overflow: int = Field(default=5, ge=0)

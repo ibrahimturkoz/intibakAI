@@ -16,17 +16,27 @@ from intibak_api.ops.backup import (
 )
 from intibak_api.ops.explain import explain_application_indexes, plans_use_indexes
 from intibak_api.seed import seed_fake_data
+from intibak_api.storage.s3 import S3Storage
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="IntibakAI database operations")
-    parser.add_argument("command", choices=("seed", "explain", "backup", "restore-test"))
+    parser.add_argument(
+        "command", choices=("seed", "explain", "backup", "restore-test", "storage-setup")
+    )
     parser.add_argument("--dump", default="")
     parser.add_argument("--out", default="./data/backups")
     parser.add_argument("--target-url", default=os.environ.get("RESTORE_DATABASE_URL", ""))
     args = parser.parse_args()
 
     settings = get_settings()
+    if args.command == "storage-setup":
+        if settings.storage_backend != "s3":
+            raise SystemExit("storage-setup requires STORAGE_BACKEND=s3")
+        S3Storage(settings).ensure_bucket(settings)
+        print(f"storage_ready bucket={settings.s3_bucket}")
+        return
+
     if settings.field_encryption_key:
         configure_field_encryption(settings.field_encryption_key)
     elif args.command in {"seed"}:
