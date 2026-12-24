@@ -113,7 +113,7 @@ def _ocr_page(gray: MatLike, page_number: int, settings: Settings) -> PageText:
     return PageText(page=page_number, text=text, source="ocr", quality=quality)
 
 
-def _pixmap_gray(page: pymupdf.Page, dpi: int) -> MatLike:
+def pixmap_gray(page: pymupdf.Page, dpi: int) -> MatLike:
     pixmap = page.get_pixmap(dpi=dpi, colorspace=pymupdf.csGRAY)
     buffer = np.frombuffer(pixmap.samples, dtype=np.uint8)
     return buffer.reshape(pixmap.height, pixmap.stride)[:, : pixmap.width].copy()
@@ -135,5 +135,5 @@ def extract_pages(file: SanitizedFile, settings: Settings) -> list[PageText]:
                     PageText(page=index, text=text, source="text", quality=text_quality(text))
                 )
             else:
-                pages.append(_ocr_page(_pixmap_gray(page, settings.ocr_dpi), index, settings))
+                pages.append(_ocr_page(pixmap_gray(page, settings.ocr_dpi), index, settings))
     return pages
