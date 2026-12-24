@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Protocol
+from typing import Protocol, runtime_checkable
 
 INCOMING_PREFIX = "incoming/"
 QUARANTINE_PREFIX = "quarantine/"
@@ -34,6 +34,7 @@ class ObjectStorage(Protocol):
     def exists(self, key: str) -> bool: ...
 
 
+@runtime_checkable
 class UploadPresigner(Protocol):
     def presign_upload(
         self,

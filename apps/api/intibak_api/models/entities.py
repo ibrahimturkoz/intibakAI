@@ -138,14 +138,29 @@ class Application(TimestampMixin, RetentionMixin, Base):
 
 
 class Document(TimestampMixin, RetentionMixin, Base):
+    """Uploaded file. Original filenames are never stored (they often contain names)."""
+
     __tablename__ = "documents"
-    __table_args__ = (Index("ix_documents_application_id", "application_id"),)
+    __table_args__ = (
+        Index("ix_documents_application_id", "application_id"),
+        Index("ix_documents_content_sha256", "content_sha256"),
+    )
 
     id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
     application_id: Mapped[UUID] = mapped_column(ForeignKey("applications.id"), nullable=False)
     doc_type: Mapped[str] = mapped_column(String(32), nullable=False, default="transcript")
     storage_key: Mapped[str | None] = mapped_column(String(255), nullable=True)
     raw_text: Mapped[str | None] = mapped_column(Text, nullable=True)
+    status: Mapped[str] = mapped_column(String(24), nullable=False, default="pending_upload")
+    scan_status: Mapped[str] = mapped_column(String(16), nullable=False, default="pending")
+    progress: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    content_type: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    size_bytes: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    page_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    content_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    readability_score: Mapped[float | None] = mapped_column(Numeric(4, 3), nullable=True)
+    needs_review: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    error_code: Mapped[str | None] = mapped_column(String(64), nullable=True)
 
     application: Mapped[Application] = relationship(back_populates="documents")
     extractions: Mapped[list["Extraction"]] = relationship(back_populates="document")
@@ -159,6 +174,8 @@ class Extraction(TimestampMixin, SoftDeleteMixin, Base):
     document_id: Mapped[UUID] = mapped_column(ForeignKey("documents.id"), nullable=False)
     extractor_version: Mapped[str] = mapped_column(String(64), nullable=False, default="v1")
     payload: Mapped[dict[str, Any]] = mapped_column(JsonType, nullable=False, default=dict)
+    confidence: Mapped[float | None] = mapped_column(Numeric(4, 3), nullable=True)
+    needs_review: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
 
     document: Mapped[Document] = relationship(back_populates="extractions")
 

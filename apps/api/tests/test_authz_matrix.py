@@ -13,6 +13,7 @@ from intibak_api.authz.rbac import ROLE_PERMISSIONS, Permission, has_permission
 from auth_helpers import bearer_for, client_for, create_user, make_local_app
 
 EVERYONE: frozenset[Role] = frozenset(ALL_ROLES)
+DOCUMENT_READERS: frozenset[Role] = frozenset({"student", "commission_member", "commission_chair"})
 
 PUBLIC_ROUTES = {
     ("GET", "/health"),
@@ -35,6 +36,11 @@ ROUTE_POLICY: dict[tuple[str, str], tuple[frozenset[Role], dict[str, Any] | None
     ("POST", "/auth/logout"): (EVERYONE, None),
     ("GET", "/admin/auth-events"): (frozenset({"faculty_admin", "system_admin"}), None),
     ("PUT", "/admin/users/{user_id}/role"): (frozenset({"system_admin"}), {"role": "student"}),
+    ("POST", "/applications/{application_id}/documents/upload-url"): (
+        frozenset({"student"}),
+        {"content_type": "application/pdf", "size_bytes": 10},
+    ),
+    ("GET", "/documents/{document_id}"): (DOCUMENT_READERS, None),
 }
 
 
@@ -54,7 +60,9 @@ def _routes(app: FastAPI) -> set[tuple[str, str]]:
 
 
 def _url(path: str) -> str:
-    return path.replace("{session_id}", str(uuid4())).replace("{user_id}", str(uuid4()))
+    for name in ("{session_id}", "{user_id}", "{application_id}", "{document_id}"):
+        path = path.replace(name, str(uuid4()))
+    return path
 
 
 def test_every_protected_route_has_a_policy(matrix_app: tuple[FastAPI, dict[Role, UUID]]) -> None:

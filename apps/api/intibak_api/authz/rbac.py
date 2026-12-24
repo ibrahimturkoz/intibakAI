@@ -51,3 +51,24 @@ def require_permission(permission: Permission) -> Callable[..., Principal]:
         return principal
 
     return dependency
+
+
+def require_any_permission(*permissions: Permission) -> Callable[..., Principal]:
+    def dependency(
+        request: Request,
+        principal: Annotated[Principal, Depends(get_current_principal)],
+    ) -> Principal:
+        if not any(has_permission(principal.role, permission) for permission in permissions):
+            record_security_event(
+                request,
+                action="authz.denied",
+                principal=principal,
+                details={"permission": "|".join(p.value for p in permissions)},
+            )
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Insufficient permissions",
+            )
+        return principal
+
+    return dependency

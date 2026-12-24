@@ -64,3 +64,4 @@ select = ["E", "F", "I", "UP", "B"]
 python_version = "3.12"
 strict = true
 files = ["intibak_api"]
+untyped_calls_exclude = ["pymupdf"]

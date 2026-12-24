@@ -63,6 +63,11 @@ class Settings(BaseSettings):
     incoming_object_ttl_days: int = Field(default=1, ge=1)
     quarantine_object_ttl_days: int = Field(default=30, ge=1)
     clean_object_max_age_days: int = Field(default=365, ge=1)
+    upload_max_bytes: int = Field(default=20 * 1024 * 1024, ge=1024)
+    upload_max_pages: int = Field(default=50, ge=1)
+    upload_max_image_pixels: int = Field(default=40_000_000, ge=1_000_000)
+    quota_max_files_per_user: int = Field(default=20, ge=1)
+    quota_max_bytes_per_user: int = Field(default=200 * 1024 * 1024, ge=1024)
     field_encryption_key: str = ""
     db_pool_size: int = Field(default=5, ge=1)
     db_max_overflow: int = Field(default=5, ge=0)

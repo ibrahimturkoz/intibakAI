@@ -1,0 +1,147 @@
+from typing import Annotated, cast
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, HTTPException, Request, status
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from intibak_api.audit import append_audit_log
+from intibak_api.auth.base import Principal
+from intibak_api.auth.routes import get_db
+from intibak_api.authz.rbac import (
+    Permission,
+    has_permission,
+    require_any_permission,
+    require_permission,
+)
+from intibak_api.config import Settings
+from intibak_api.documents.schemas import (
+    DocumentOut,
+    UploadUrlRequest,
+    UploadUrlResponse,
+)
+from intibak_api.models.entities import Application, Document, User
+from intibak_api.storage.base import INCOMING_PREFIX, UploadPresigner
+
+router = APIRouter(tags=["documents"])
+
+_NOT_FOUND = HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not found")
+_QUOTA_EXEMPT_STATUSES = ("rejected",)
+
+CanUpload = Annotated[Principal, Depends(require_permission(Permission.APPLICATION_CREATE))]
+CanRead = Annotated[
+    Principal,
+    Depends(require_any_permission(Permission.APPLICATION_READ_OWN, Permission.APPLICATION_REVIEW)),
+]
+Db = Annotated[Session, Depends(get_db)]
+
+
+def _settings(request: Request) -> Settings:
+    return cast(Settings, request.app.state.settings)
+
+
+def current_user(db: Session, principal: Principal) -> User | None:
+    if principal.user_id is not None:
+        return db.get(User, principal.user_id)
+    return db.scalar(select(User).where(User.auth_subject == principal.subject))
+
+
+def load_document(db: Session, document_id: UUID, principal: Principal) -> Document:
+    """Owner or reviewer only. Anything else is indistinguishable from a missing row."""
+    document = db.get(Document, document_id)
+    if document is None or document.deleted_at is not None:
+        raise _NOT_FOUND
+    application = document.application
+    if application.deleted_at is not None:
+        raise _NOT_FOUND
+    if has_permission(principal.role, Permission.APPLICATION_REVIEW):
+        return document
+    user = current_user(db, principal)
+    if user is None or application.user_id != user.id:
+        raise _NOT_FOUND
+    return document
+
+
+def _usage(db: Session, user_id: UUID) -> tuple[int, int]:
+    row = db.execute(
+        select(func.count(Document.id), func.coalesce(func.sum(Document.size_bytes), 0))
+        .join(Application, Application.id == Document.application_id)
+        .where(Application.user_id == user_id)
+        .where(Document.deleted_at.is_(None))
+        .where(Document.status.not_in(_QUOTA_EXEMPT_STATUSES))
+    ).one()
+    return int(row[0]), int(row[1])
+
+
+@router.post(
+    "/applications/{application_id}/documents/upload-url",
+    status_code=status.HTTP_201_CREATED,
+)
+def create_upload_url(
+    application_id: UUID,
+    body: UploadUrlRequest,
+    request: Request,
+    principal: CanUpload,
+    db: Db,
+) -> UploadUrlResponse:
+    settings = _settings(request)
+    user = current_user(db, principal)
+    application = db.get(Application, application_id)
+    if (
+        user is None
+        or application is None
+        or application.deleted_at is not None
+        or application.user_id != user.id
+    ):
+        raise _NOT_FOUND
+    if application.status != "draft":
+        raise HTTPException(status.HTTP_409_CONFLICT, detail="application_not_editable")
+    if body.size_bytes > settings.upload_max_bytes:
+        raise HTTPException(status.HTTP_413_CONTENT_TOO_LARGE, detail="file_too_large")
+    files, used_bytes = _usage(db, user.id)
+    if (
+        files >= settings.quota_max_files_per_user
+        or used_bytes + body.size_bytes > settings.quota_max_bytes_per_user
+    ):
+        raise HTTPException(status.HTTP_409_CONFLICT, detail="quota_exceeded")
+    storage = request.app.state.storage
+    if not isinstance(storage, UploadPresigner):
+        raise HTTPException(status.HTTP_501_NOT_IMPLEMENTED, detail="direct_upload_unavailable")
+
+    document = Document(
+        application_id=application.id,
+        doc_type=body.doc_type,
+        status="pending_upload",
+        content_type=body.content_type,
+        size_bytes=body.size_bytes,
+    )
+    db.add(document)
+    db.flush()
+    document.storage_key = f"{INCOMING_PREFIX}{document.id}"
+    upload = storage.presign_upload(
+        document.storage_key,
+        content_type=body.content_type,
+        max_bytes=settings.upload_max_bytes,
+        ttl_seconds=settings.upload_url_ttl_seconds,
+    )
+    append_audit_log(
+        db,
+        action="document.upload_url_issued",
+        resource_type="document",
+        resource_id=str(document.id),
+        actor_user_id=user.id,
+        details={"content_type": body.content_type, "size_bytes": body.size_bytes},
+    )
+    db.commit()
+    return UploadUrlResponse(
+        document_id=document.id,
+        upload_url=upload.url,
+        fields=upload.fields,
+        expires_at=upload.expires_at,
+        max_bytes=settings.upload_max_bytes,
+    )
+
+
+@router.get("/documents/{document_id}")
+def get_document(document_id: UUID, principal: CanRead, db: Db) -> DocumentOut:
+    return DocumentOut.of(load_document(db, document_id, principal))

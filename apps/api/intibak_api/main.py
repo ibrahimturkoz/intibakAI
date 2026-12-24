@@ -15,6 +15,7 @@ from intibak_api.auth.service import AuthFlowError, build_auth_service
 from intibak_api.config import Settings, get_settings
 from intibak_api.crypto.fields import configure_field_encryption
 from intibak_api.db import make_engine, make_session_factory
+from intibak_api.documents.routes import router as documents_router
 from intibak_api.llm.factory import create_llm_provider
 from intibak_api.logging import configure_logging
 from intibak_api.observability import (
@@ -24,6 +25,7 @@ from intibak_api.observability import (
     setup_otel,
     setup_sentry,
 )
+from intibak_api.storage.factory import create_storage
 
 
 class MockLoginRequest(BaseModel):
@@ -56,6 +58,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.state.auth_provider = create_auth_provider(resolved, app.state.auth_service)
     app.state.llm_provider = create_llm_provider(resolved)
+    app.state.storage = create_storage(resolved)
 
     @app.exception_handler(AuthFlowError)
     def auth_flow_error(_: Request, exc: AuthFlowError) -> JSONResponse:
@@ -65,6 +68,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     if resolved.auth_mode == "local":
         app.include_router(auth_router)
     app.include_router(admin_router)
+    app.include_router(documents_router)
 
     app.add_middleware(MetricsMiddleware)
     app.add_middleware(CorrelationIdMiddleware)
