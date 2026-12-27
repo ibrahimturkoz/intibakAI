@@ -6,3 +6,4 @@
 - Faz 03: `AUTH_MODE=local` (Argon2id+HIBP, çerez oturum+refresh rotasyonu, personele TOTP, RBAC+yetki matrisi, rate limit, auth audit) yazıldı; SSO, SMTP, Turnstile anahtarı ve Redis limiter bekliyor.
 - Faz 04: yükleme, ClamAV, OCR, çıkarım, SSE tamam; pilot alan doğruluğu gerçek veri bekliyor.
 - Faz 05: yerel bge-m3, Qdrant hibrit arama, kurum izolasyonu, embedding önbelleği, toplu indeks/reindex; sentetik recall@5=1.000. Gerçek izlence seti bekliyor.
+- Hoca formu işlendi: `docs/urun/hoca-gorusmesi.md`. Faz 06–12 buna göre yenilendi. Açık: lisansüstü (md. 5 çift işaret), md. 1/35–38/43–61 boş, veri sorumlusu hukuk teyidi.

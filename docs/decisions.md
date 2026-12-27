@@ -15,8 +15,9 @@
 | 11 | Saklama (3B): `retention_expires_at`, `anonymized_at`, `deleted_at`. Karar + `RETENTION_DAYS` (varsayılan 90) sonra PII silinir/maskelenir, ham belge depodan silinir, anonim karar kaydı kalır. | **Kapatıldı / Karara Bağlandı** (teknik). X gün ve imha tutanağı hukuk onayı ayrı |
 | 12 | Yerel OCR: **Tesseract 5 (`tur+eng`) + OpenCV** ön işleme (eğiklik, gürültü, netleştirme). Metin katmanlı PDF sayfaları OCR'a girmez. PaddleOCR, pilot doğruluğu yetersiz kalırsa yeniden değerlendirilir | **Karar** (2026-12-24) |
 | 13 | Embedding: yerel **BAAI/bge-m3** (dense+sparse), sürüm `5617a9f61b028005a4858fdac845db406aefb181`. Hibrit RRF; reranker `bge-reranker-v2-m3` deneme, varsayılan kapalı. Öğrenci belgesi indekslenmez; arama `institution_id` filtresi zorunlu. recall@5 hedefi sentetik sette ≥ 0.80 | **Karar** (2026-12-27) |
+| 14 | Hoca formu (2026-12-28): AI yalnız öneri; teslim demo+rapor+ölçüm; sentetikle devam; pilot 1 fakülte/50 başvuru, gerçek ölçüm önce 10–20; kapsam muafiyet+DGS+yatay geçiş; gerçek veri yalnız BARÜ sunucusu. Çelişki ve boş maddeler `docs/urun/hoca-gorusmesi.md`. Form, hukuk/BT onayının yerine geçmez. Md. 28 (veri sorumlusu = takım) hukuk teyidi olmadan karar 8/VERBİS kaydını değiştirmez. | Akademik yönlendirme; açık maddeler duruyor |
 
 ## Rapordaki Düzeltilmesi Gereken İddialar
 - "%99.2 OCR doğruluğu", "%100 doğrulanabilir", "<3 dk", "%95 daha hızlı" → **ölçülmeden yazma**. Pilot veriyle ölç, sonra yaz.
 - "İş yükü sıfıra yakın" → karar destek sistemi olduğu için gerçekçi değil; "ön inceleme yükü azalır" de.
-- AKTS "%20 sınırı" ve diğer mevzuat kuralları **yazılı mevzuattan** alınıp sürümlenmeli (hardcode yok). BARÜ yönergesi muaf AKTS tavanı **%50**; içerik uyumu **%75**. Kaynak: `docs/mevzuat/intibak-kurallari.yaml`.
+- AKTS "%20 sınırı" ve diğer mevzuat kuralları **yazılı mevzuattan** alınıp sürümlenmeli (hardcode yok). BARÜ yönergesi muaf AKTS tavanı **%50**; içerik uyumu **%75**. Kaynak: `docs/mevzuat/intibak-kurallari.yaml`. Hoca formu md. 9: %50 istisnası sistemde ayrıca işaretlenir. Md. 10–12 şık seçilmedi; eşikler öneri hesabında kalır, nihai hüküm komisyon/YK’dadır.
