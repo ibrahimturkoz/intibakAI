@@ -1,9 +1,10 @@
 # Sürümlü intibak/muafiyet kural tablosu. Uygulama bu dosyayı okur; eşikler koda gömülmez.
 # Kaynak PDF'ler değişirse version artırılır.
 
-version: "1.0.0"
+version: "1.0.1"
 effective_from: "2023-2024"
-retrieved_at: "2026-12-23"
+retrieved_at: "2026-12-28"
+changelog: "R-INT-YG-NOT atfi YOK gecis md. 8/10 yerine yururlukteki md. 11/10 olarak duzeltildi."
 sources:
   - id: baru-yonerge
     title: Bartın Üniversitesi Muafiyet ve İntibak İşlemleri Yönergesi
@@ -32,6 +33,8 @@ defaults:
   max_merged_source_courses: 2
   one_source_maps_to_many_targets: false
   human_decision_required: true
+  ambiguous_score_low: 0.70
+  ambiguous_score_high: 0.80
 
 rules:
   - id: R-SCOPE-01
@@ -41,11 +44,11 @@ rules:
   - id: R-APP-01
     source: baru-yonerge
     madde: "5/1"
-    text: İlk kayıt olunan yılın ders ekleme-silme haftasına kadar başvuru. DGS ve ek kontenjan: kayıttan itibaren 5 iş günü.
+    text: "İlk kayıt olunan yılın ders ekleme-silme haftasına kadar başvuru. DGS ve ek kontenjan: kayıttan itibaren 5 iş günü."
   - id: R-APP-02
     source: baru-yonerge
     madde: "5/2"
-    text: Önlisans/lisans: mezuniyet veya ilişik kesmeden itibaren 4 yıl. Af, Türk Dili, Yabancı Dil, AİİT için süre aranmaz.
+    text: "Önlisans/lisans: mezuniyet veya ilişik kesmeden itibaren 4 yıl. Af, Türk Dili, Yabancı Dil, AİİT için süre aranmaz."
   - id: R-APP-03
     source: baru-yonerge
     madde: "5/3"
@@ -103,7 +106,7 @@ rules:
   - id: R-EVAL-04
     source: baru-yonerge
     madde: "6/5"
-    text: Muaf olunan toplam AKTS, program AKTS toplamının %50'sini geçemez. Aşımda notu yüksek dersler seçilir. İstisna: birim YK.
+    text: "Muaf olunan toplam AKTS, program AKTS toplamının %50'sini geçemez. Aşımda notu yüksek dersler seçilir. İstisna: birim YK."
     params: { max_exempt_ects_ratio: 0.50 }
   - id: R-EVAL-05
     source: baru-yonerge
@@ -145,8 +148,8 @@ rules:
     text: Yatay geçişte komisyon, senato esaslarına göre yarıyıl/sınıf intibakı, intibak programı ve muaf dersleri belirler.
   - id: R-INT-YG-NOT
     source: yok-gecis
-    madde: "8/10"
-    text: Yatay geçişte önceki başarılı ders notları transkripte işlenir ve ortalamaya katılır.
+    madde: "11/10"
+    text: Yatay geçişle gelen öğrencilerin önceki programdan aldığı ve başarılı olduğu derslerin intibakı yapılarak notlar transkripte işlenir ve not ortalamasına eklenir.
   - id: R-INT-BARU
     source: baru-yonerge
     madde: "8/1-2"
@@ -159,6 +162,12 @@ rules:
     source: baru-yonerge
     madde: "11"
     text: İlan tarihinden itibaren 3 iş günü itiraz; 3 iş günü içinde yeniden değerlendirme.
+
+# YOK 4'luk -> 100'luk: 30 + (coeff - 1) * (70/3), iki ondalik.
+yok_four_to_hundred:
+  formula: "30 + (coeff - 1) * (70 / 3)"
+  min_coeff: 1.00
+  max_coeff: 4.00
 
 grade_table_ug:
   - { min: 85, max: 100, letter: AA, coeff: 4.00 }

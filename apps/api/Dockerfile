@@ -17,6 +17,8 @@ RUN uv sync --frozen --no-dev --package intibak-api --no-install-project
 COPY apps/api/intibak_api ./apps/api/intibak_api
 COPY apps/api/alembic.ini ./apps/api/alembic.ini
 COPY apps/api/alembic ./apps/api/alembic
+COPY docs/mevzuat ./docs/mevzuat
+COPY docs/urun/multi-agent-sentetik.json ./docs/urun/multi-agent-sentetik.json
 RUN uv sync --frozen --no-dev --package intibak-api
 
 WORKDIR /app/apps/api

@@ -43,6 +43,9 @@ def test_application_indexes_exist() -> None:
     assert "ix_applications_status" in indexes
     assert "ix_applications_user_id" in indexes
     assert "ix_applications_created_at" in indexes
+    assert "ix_applications_application_type" in indexes
+    columns = {column["name"] for column in inspect(engine).get_columns("applications")}
+    assert "application_type" in columns
 
 
 def test_alembic_upgrade_and_downgrade(tmp_path: Path) -> None:

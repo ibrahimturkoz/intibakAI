@@ -5,6 +5,7 @@ from uuid import UUID, uuid4
 from sqlalchemy import (
     JSON,
     Boolean,
+    CheckConstraint,
     DateTime,
     ForeignKey,
     Index,
@@ -110,10 +111,15 @@ class User(TimestampMixin, RetentionMixin, Base):
 class Application(TimestampMixin, RetentionMixin, Base):
     __tablename__ = "applications"
     __table_args__ = (
+        CheckConstraint(
+            "application_type IN ('muafiyet', 'dgs', 'yatay_gecis')",
+            name="ck_applications_application_type",
+        ),
         Index("ix_applications_status", "status"),
         Index("ix_applications_user_id", "user_id"),
         Index("ix_applications_created_at", "created_at"),
         Index("ix_applications_status_created_at", "status", "created_at"),
+        Index("ix_applications_application_type", "application_type"),
     )
 
     id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
@@ -127,6 +133,7 @@ class Application(TimestampMixin, RetentionMixin, Base):
         nullable=True,
     )
     status: Mapped[str] = mapped_column(String(32), nullable=False, default="draft")
+    application_type: Mapped[str] = mapped_column(String(32), nullable=False, default="muafiyet")
     submitted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 

@@ -90,6 +90,7 @@ def seed_fake_data(session: Session) -> dict[str, str]:
                 source_institution_id=institution.id,
                 target_program_id=program.id,
                 status="draft",
+                application_type="muafiyet",
             )
         )
 

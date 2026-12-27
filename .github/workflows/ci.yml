@@ -39,6 +39,7 @@ jobs:
       - run: uv run --directory apps/api ruff format --check intibak_api tests
       - run: uv run --directory apps/api mypy intibak_api
       - run: uv run --directory apps/api pytest
+      - run: uv run --directory apps/api python -m intibak_api.agents.evaluate
       - run: uv run --directory apps/api pip-audit
 
   sast:

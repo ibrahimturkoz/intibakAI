@@ -22,9 +22,18 @@ class Settings(BaseSettings):
 
     llm_provider: Literal["mock", "openai", "gemini", "local"] = "mock"
     llm_model: str = "mock-local"
+    llm_model_fast: str = "mock-local"
     openai_api_key: str = ""
     gemini_api_key: str = ""
     local_llm_base_url: str = ""
+    llm_external_enabled: bool = False
+    llm_timeout_seconds: float = Field(default=30.0, ge=1.0, le=120.0)
+    llm_max_retries: int = Field(default=3, ge=1, le=5)
+    llm_daily_cost_limit: float = Field(default=0.0, ge=0.0)
+    llm_temperature: float = Field(default=0.0, ge=0.0, le=1.0)
+    llm_circuit_fail_max: int = Field(default=5, ge=1, le=20)
+    llm_circuit_reset_seconds: int = Field(default=60, ge=5, le=600)
+    rules_path: str = ""
 
     auth_mode: Literal["mock", "local", "sso"] = "mock"
     auth_allowed_email_domains: str = "bartin.edu.tr,ogr.bartin.edu.tr"
