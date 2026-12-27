@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./data/intibak.db"
     redis_url: str = "redis://localhost:6379/0"
     qdrant_url: str = "http://localhost:6333"
+    qdrant_api_key: str = ""
     cors_origins: str = "http://localhost:3000"
     log_level: str = "INFO"
 
@@ -88,6 +89,28 @@ class Settings(BaseSettings):
     extraction_review_threshold: float = Field(default=0.75, ge=0.0, le=1.0)
     llm_max_input_chars: int = Field(default=20_000, ge=1000)
     field_encryption_key: str = ""
+
+    embedding_provider: Literal["mock", "bge_m3"] = "mock"
+    embedding_model: str = "BAAI/bge-m3"
+    # Hugging Face commit hash. Empty means "latest" and is refused in production.
+    embedding_model_revision: str = "5617a9f61b028005a4858fdac845db406aefb181"
+    embedding_device: str = "cpu"
+    embedding_batch_size: int = Field(default=16, ge=1, le=256)
+    embedding_max_length: int = Field(default=1024, ge=64, le=8192)
+    embedding_cache_ttl_days: int = Field(default=30, ge=1)
+    rag_collection_alias: str = "syllabus_chunks"
+    rag_chunk_max_tokens: int = Field(default=400, ge=50, le=2000)
+    rag_chunk_overlap_ratio: float = Field(default=0.15, ge=0.0, le=0.5)
+    rag_prefetch_limit: int = Field(default=50, ge=5, le=500)
+    rag_top_k: int = Field(default=5, ge=1, le=100)
+    rag_index_batch_size: int = Field(default=50, ge=1)
+    rag_recall_k: int = Field(default=5, ge=1, le=50)
+    rag_recall_min: float = Field(default=0.80, ge=0.0, le=1.0)
+    reranker_enabled: bool = False
+    reranker_model: str = "BAAI/bge-reranker-v2-m3"
+    reranker_model_revision: str = "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e"
+    rag_rerank_top_n: int = Field(default=20, ge=1, le=200)
+
     db_pool_size: int = Field(default=5, ge=1)
     db_max_overflow: int = Field(default=5, ge=0)
 

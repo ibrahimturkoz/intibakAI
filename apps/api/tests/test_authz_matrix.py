@@ -44,6 +44,13 @@ ROUTE_POLICY: dict[tuple[str, str], tuple[frozenset[Role], dict[str, Any] | None
     ("POST", "/documents/{document_id}/complete"): (frozenset({"student"}), None),
     ("GET", "/documents/{document_id}/extraction"): (DOCUMENT_READERS, None),
     ("GET", "/documents/{document_id}/events"): (DOCUMENT_READERS, None),
+    ("POST", "/rag/search"): (
+        frozenset({"commission_member", "commission_chair"}),
+        {
+            "query": "donguler",
+            "application_id": "00000000-0000-0000-0000-000000000001",
+        },
+    ),
 }
 
 

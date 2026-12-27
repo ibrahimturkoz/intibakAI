@@ -1,0 +1,140 @@
+{
+  "synthetic": true,
+  "note": "SENTETİK RAG geri çağırma seti. Gerçek izlence veya öğrenci belgesi değildir.",
+  "k": 5,
+  "target_recall": 0.8,
+  "syllabi": [
+    {
+      "document_id": "syl-a-bil101",
+      "institution_id": "uni-a",
+      "department_id": "ceng-a",
+      "year": 2024,
+      "lang": "tr",
+      "course_code": "BIL101",
+      "course_name": "Programlamaya Giriş",
+      "content": "Dersin Amacı\nÖğrencilere algoritma ve temel programlama kazandırmak.\n\nÖğrenme Çıktıları\n- Değişken ve veri tiplerini kullanır.\n- Döngü ve koşul yapılarını uygular.\n- Fonksiyon yazar.\n\nHaftalık Konular\n1. Hafta: Giriş ve algoritma kavramı\n2. Hafta: Değişkenler veri tipleri ve operatörler\n3. Hafta: Döngüler for while iç içe döngü\n4. Hafta: Fonksiyonlar ve parametre aktarımı\n\nDeğerlendirme\nVize yüzde 40 final yüzde 60"
+    },
+    {
+      "document_id": "syl-a-bil102",
+      "institution_id": "uni-a",
+      "department_id": "ceng-a",
+      "year": 2024,
+      "lang": "tr",
+      "course_code": "BIL102",
+      "course_name": "Veri Yapıları",
+      "content": "Dersin Amacı\nTemel veri yapılarını ve karmaşıklık analizini öğretmek.\n\nÖğrenme Çıktıları\n- Bağlı liste yığın ve kuyruk uygular.\n- Ağaç ve çizge dolaşır.\n\nHaftalık Konular\n1. Hafta: Karmaşıklık analizi Big-O\n2. Hafta: Bağlı listeler tek ve çift yönlü\n3. Hafta: Yığın ve kuyruk uygulamaları\n4. Hafta: İkili arama ağaçları\n\nDeğerlendirme\nÖdev yüzde 30 vize yüzde 30 final yüzde 40"
+    },
+    {
+      "document_id": "syl-a-mat101",
+      "institution_id": "uni-a",
+      "department_id": "math-a",
+      "year": 2024,
+      "lang": "tr",
+      "course_code": "MAT101",
+      "course_name": "Matematik I",
+      "content": "Dersin Amacı\nLimit türev ve temel integral kavramlarını kazandırmak.\n\nÖğrenme Çıktıları\n- Limit hesaplar.\n- Türev alır ve yorumlar.\n\nHaftalık Konular\n1. Hafta: Fonksiyonlar ve limit\n2. Hafta: Süreklilik\n3. Hafta: Türev tanımı ve kuralları\n4. Hafta: Türevin uygulamaları maksimum minimum\n\nDeğerlendirme\nVize yüzde 40 final yüzde 60"
+    },
+    {
+      "document_id": "syl-a-fiz101",
+      "institution_id": "uni-a",
+      "department_id": "phys-a",
+      "year": 2024,
+      "lang": "tr",
+      "course_code": "FIZ101",
+      "course_name": "Fizik I",
+      "content": "Dersin Amacı\nKlasik mekaniğin temel yasalarını öğretmek.\n\nÖğrenme Çıktıları\n- Newton yasalarını uygular.\n- Enerji ve momentum korunumu kullanır.\n\nHaftalık Konular\n1. Hafta: Birimler ve vektörler\n2. Hafta: Bir boyutta hareket\n3. Hafta: Newton hareket yasaları\n4. Hafta: İş enerji ve güç\n\nDeğerlendirme\nVize yüzde 40 final yüzde 60"
+    },
+    {
+      "document_id": "syl-b-bil101",
+      "institution_id": "uni-b",
+      "department_id": "ceng-b",
+      "year": 2024,
+      "lang": "tr",
+      "course_code": "BIL101",
+      "course_name": "Programlamaya Giriş",
+      "content": "Dersin Amacı\nBaşka kurumda Python ile programlamaya giriş.\n\nÖğrenme Çıktıları\n- Python sözdizimini kullanır.\n- Döngüleri uygular.\n\nHaftalık Konular\n1. Hafta: Python kurulumu\n2. Hafta: Değişkenler\n3. Hafta: Döngüler for while\n4. Hafta: Listeler\n\nDeğerlendirme\nProje yüzde 50 final yüzde 50"
+    },
+    {
+      "document_id": "syl-b-kim101",
+      "institution_id": "uni-b",
+      "department_id": "chem-b",
+      "year": 2025,
+      "lang": "tr",
+      "course_code": "KIM101",
+      "course_name": "Genel Kimya I",
+      "content": "Dersin Amacı\nAtom yapısı ve kimyasal bağları öğretmek.\n\nÖğrenme Çıktıları\n- Periyodik özellikleri açıklar.\n- Stokiyometri hesabı yapar.\n\nHaftalık Konular\n1. Hafta: Madde ve ölçüm\n2. Hafta: Atomun yapısı\n3. Hafta: Periyodik tablo\n4. Hafta: Kimyasal bağlar iyonik kovalent\n\nDeğerlendirme\nVize yüzde 40 final yüzde 60"
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "institution_id": "uni-a",
+      "query": "BIL101 Programlamaya Giriş dersinde döngüler for while hangi haftada işlenir?",
+      "relevant_document_ids": ["syl-a-bil101"],
+      "relevant_weeks": [3]
+    },
+    {
+      "id": "q2",
+      "institution_id": "uni-a",
+      "query": "BIL101 fonksiyonlar ve parametre aktarımı hangi hafta?",
+      "relevant_document_ids": ["syl-a-bil101"],
+      "relevant_weeks": [4]
+    },
+    {
+      "id": "q3",
+      "institution_id": "uni-a",
+      "query": "BIL102 veri yapılarında bağlı listeler tek ve çift yönlü konu",
+      "relevant_document_ids": ["syl-a-bil102"],
+      "relevant_weeks": [2]
+    },
+    {
+      "id": "q4",
+      "institution_id": "uni-a",
+      "query": "BIL102 yığın ve kuyruk uygulamaları",
+      "relevant_document_ids": ["syl-a-bil102"],
+      "relevant_weeks": [3]
+    },
+    {
+      "id": "q5",
+      "institution_id": "uni-a",
+      "query": "MAT101 matematik türev tanımı ve kuralları",
+      "relevant_document_ids": ["syl-a-mat101"],
+      "relevant_weeks": [3]
+    },
+    {
+      "id": "q6",
+      "institution_id": "uni-a",
+      "query": "MAT101 türevin uygulamaları maksimum minimum",
+      "relevant_document_ids": ["syl-a-mat101"],
+      "relevant_weeks": [4]
+    },
+    {
+      "id": "q7",
+      "institution_id": "uni-a",
+      "query": "FIZ101 Newton hareket yasaları",
+      "relevant_document_ids": ["syl-a-fiz101"],
+      "relevant_weeks": [3]
+    },
+    {
+      "id": "q8",
+      "institution_id": "uni-a",
+      "query": "FIZ101 iş enerji ve güç",
+      "relevant_document_ids": ["syl-a-fiz101"],
+      "relevant_weeks": [4]
+    },
+    {
+      "id": "q9",
+      "institution_id": "uni-a",
+      "query": "BIL101 değişkenler veri tipleri ve operatörler",
+      "relevant_document_ids": ["syl-a-bil101"],
+      "relevant_weeks": [2]
+    },
+    {
+      "id": "q10",
+      "institution_id": "uni-b",
+      "query": "KIM101 kimyasal bağlar iyonik kovalent",
+      "relevant_document_ids": ["syl-b-kim101"],
+      "relevant_weeks": [4]
+    }
+  ]
+}

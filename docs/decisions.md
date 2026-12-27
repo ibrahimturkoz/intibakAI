@@ -14,6 +14,7 @@
 | 10 | Kimlik (2A): `AUTH_MODE=mock\|local\|sso` (`local` = karar 7'deki e-posta+MFA yolu, Faz 03). Mock'ta Öğrenci ve Komisyon Başkanı oturumu. SSO için boş `SSOAuthProvider`. Endpoint/middleware yalnızca `AuthProvider` görür. | **Kapatıldı / Karara Bağlandı** (geliştirme). Gerçek SSO bilgileri BT'den bekleniyor |
 | 11 | Saklama (3B): `retention_expires_at`, `anonymized_at`, `deleted_at`. Karar + `RETENTION_DAYS` (varsayılan 90) sonra PII silinir/maskelenir, ham belge depodan silinir, anonim karar kaydı kalır. | **Kapatıldı / Karara Bağlandı** (teknik). X gün ve imha tutanağı hukuk onayı ayrı |
 | 12 | Yerel OCR: **Tesseract 5 (`tur+eng`) + OpenCV** ön işleme (eğiklik, gürültü, netleştirme). Metin katmanlı PDF sayfaları OCR'a girmez. PaddleOCR, pilot doğruluğu yetersiz kalırsa yeniden değerlendirilir | **Karar** (2026-12-24) |
+| 13 | Embedding: yerel **BAAI/bge-m3** (dense+sparse), sürüm `5617a9f61b028005a4858fdac845db406aefb181`. Hibrit RRF; reranker `bge-reranker-v2-m3` deneme, varsayılan kapalı. Öğrenci belgesi indekslenmez; arama `institution_id` filtresi zorunlu. recall@5 hedefi sentetik sette ≥ 0.80 | **Karar** (2026-12-27) |
 
 ## Rapordaki Düzeltilmesi Gereken İddialar
 - "%99.2 OCR doğruluğu", "%100 doğrulanabilir", "<3 dk", "%95 daha hızlı" → **ölçülmeden yazma**. Pilot veriyle ölç, sonra yaz.

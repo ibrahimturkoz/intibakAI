@@ -26,9 +26,15 @@ dependencies = [
     "pytesseract==0.3.13",
     "opencv-python-headless==5.1.0.95",
     "pillow==13.0.0",
+    "qdrant-client==1.21.0",
 ]
 
 [project.optional-dependencies]
+# Local BGE-M3 embedder and reranker. Installed only in the indexer image (CPU torch).
+ml = [
+    "FlagEmbedding==1.4.2",
+    "torch==2.16.0",
+]
 dev = [
     "pytest==9.2.0",
     "pytest-asyncio==1.5.0",
@@ -38,6 +44,14 @@ dev = [
     "pip-audit==2.10.1",
     "pre-commit==4.7.0",
 ]
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
 
 [build-system]
 requires = ["setuptools>=82"]
@@ -67,5 +81,5 @@ files = ["intibak_api"]
 untyped_calls_exclude = ["pymupdf"]
 
 [[tool.mypy.overrides]]
-module = ["pytesseract"]
+module = ["pytesseract", "FlagEmbedding", "huggingface_hub"]
 ignore_missing_imports = true

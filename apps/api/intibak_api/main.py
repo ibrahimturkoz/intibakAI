@@ -26,6 +26,8 @@ from intibak_api.observability import (
     setup_otel,
     setup_sentry,
 )
+from intibak_api.rag.embeddings import create_embedding_provider
+from intibak_api.rag.routes import router as rag_router
 from intibak_api.storage.factory import create_storage
 
 
@@ -42,6 +44,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     if resolved.auth_mode == "local" and not resolved.field_encryption_key:
         raise ValueError("AUTH_MODE=local requires FIELD_ENCRYPTION_KEY for TOTP secrets")
+    if resolved.app_env == "production":
+        create_embedding_provider(resolved)
 
     app = FastAPI(title="IntibakAI API", version="0.1.0")
     app.state.settings = resolved
@@ -61,6 +65,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.llm_provider = create_llm_provider(resolved)
     app.state.storage = create_storage(resolved)
     app.state.job_queue = ArqJobQueue(resolved.redis_url)
+    app.state.rag = None
 
     @app.exception_handler(AuthFlowError)
     def auth_flow_error(_: Request, exc: AuthFlowError) -> JSONResponse:
@@ -71,6 +76,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.include_router(auth_router)
     app.include_router(admin_router)
     app.include_router(documents_router)
+    app.include_router(rag_router)
 
     app.add_middleware(MetricsMiddleware)
     app.add_middleware(CorrelationIdMiddleware)

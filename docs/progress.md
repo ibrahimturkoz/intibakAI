@@ -4,3 +4,5 @@
 - Faz 01: monorepo, web/api iskeleti, Compose, CI, log/metrik kuruldu; Sentry DSN, Docker ve yeşil CI bekliyor.
 - Faz 02: şema, Alembic, şifreleme, audit, seed ve havuz ayarı yazıldı; PostgreSQL EXPLAIN ve geri yükleme tatbikatı bekliyor.
 - Faz 03: `AUTH_MODE=local` (Argon2id+HIBP, çerez oturum+refresh rotasyonu, personele TOTP, RBAC+yetki matrisi, rate limit, auth audit) yazıldı; SSO, SMTP, Turnstile anahtarı ve Redis limiter bekliyor.
+- Faz 04: yükleme, ClamAV, OCR, çıkarım, SSE tamam; pilot alan doğruluğu gerçek veri bekliyor.
+- Faz 05: yerel bge-m3, Qdrant hibrit arama, kurum izolasyonu, embedding önbelleği, toplu indeks/reindex; sentetik recall@5=1.000. Gerçek izlence seti bekliyor.
