@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+
 from intibak_api.agents.rules import GradeBand, RuleTable
 from intibak_api.agents.schemas import GradeConversion
 
@@ -24,10 +26,41 @@ def yok_coeff_to_hundred(coeff: float) -> float:
 
 
 def letter_from_hundred(table: tuple[GradeBand, ...], hundred: float) -> GradeBand | None:
-    for band in table:
-        if band.minimum <= hundred <= band.maximum:
+    """Map a 100-scale value onto the university table.
+
+    Bands are integer ranges (75-84, 85-100); a fractional value such as 84.5
+    belongs to the band whose lower bound it has reached.
+    """
+    if not table or not math.isfinite(hundred):
+        return None
+    ordered = sorted(table, key=lambda band: band.minimum, reverse=True)
+    if hundred < ordered[-1].minimum or hundred > ordered[0].maximum:
+        return None
+    for band in ordered:
+        if hundred >= band.minimum:
             return band
     return None
+
+
+def band_from_coeff(table: tuple[GradeBand, ...], coeff: float) -> GradeBand | None:
+    """Highest university band whose coefficient does not exceed ``coeff``."""
+    if not table or not math.isfinite(coeff):
+        return None
+    ordered = sorted(table, key=lambda band: band.coeff, reverse=True)
+    for band in ordered:
+        if coeff >= band.coeff:
+            return band
+    return ordered[-1]
+
+
+def _unconverted(raw: str | None) -> GradeConversion:
+    return GradeConversion(
+        raw=raw,
+        table="none",
+        converted_letter=None,
+        converted_hundred=None,
+        converted_coeff=None,
+    )
 
 
 def convert_grade(
@@ -40,6 +73,8 @@ def convert_grade(
 ) -> GradeConversion:
     if grade_hundred is not None:
         band = letter_from_hundred(table.grade_table_ug, grade_hundred)
+        if band is None:
+            return _unconverted(raw)
         return GradeConversion(
             raw=raw,
             table="source_hundred",
@@ -79,10 +114,12 @@ def convert_grade(
         match = next((item for item in table.grade_table_ug if item.letter == token), None)
         coeff = match.coeff if match else None
     if coeff is not None:
+        if not math.isfinite(coeff) or not 0 <= coeff <= 4:
+            return _unconverted(raw)
         hundred = yok_coeff_to_hundred(coeff)
         letter = token if token in _LETTER_RANGE_UPPER else None
         if letter is None:
-            band = letter_from_hundred(table.grade_table_ug, hundred)
+            band = band_from_coeff(table.grade_table_ug, coeff)
             letter = band.letter if band else None
         return GradeConversion(
             raw=raw,
@@ -104,6 +141,8 @@ def convert_grade(
     if 0 <= numeric <= 4:
         return convert_grade(raw, table, grade_coeff=numeric)
     band = letter_from_hundred(table.grade_table_ug, numeric)
+    if band is None:
+        return _unconverted(raw)
     return GradeConversion(
         raw=raw,
         table="source_hundred",

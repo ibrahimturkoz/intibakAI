@@ -4,6 +4,9 @@ node_modules
 pnpm-lock.yaml
 uv.lock
 coverage
+test-results
+playwright-report
+docs/kalite/olcum-raporu-asama-a.md
 apps/api/.mypy_cache
 apps/api/.ruff_cache
 apps/api/.pytest_cache

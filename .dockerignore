@@ -13,3 +13,5 @@ node_modules
 docs
 uploads
 data
+**/coverage
+**/test-results

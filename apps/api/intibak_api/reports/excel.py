@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import zipfile
 from io import BytesIO
 from typing import Any
@@ -22,8 +23,13 @@ HEADERS = (
 )
 
 
+_XML_INVALID = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]")
+
+
 def _cell(ref: str, value: str) -> str:
-    return f'<c r="{ref}" t="inlineStr"><is><t>{escape(value)}</t></is></c>'
+    # Inline strings are never evaluated as formulas.
+    safe = escape(_XML_INVALID.sub("", value))
+    return f'<c r="{ref}" t="inlineStr"><is><t>{safe}</t></is></c>'
 
 
 def _col(index: int) -> str:

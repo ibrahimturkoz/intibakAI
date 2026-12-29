@@ -6,6 +6,7 @@ from typing import Any, TypedDict
 
 from langgraph.graph import END, START, StateGraph
 
+from intibak_api.agents.grounding import assert_grounded
 from intibak_api.agents.guard import ModelGuard
 from intibak_api.agents.match import match_case
 from intibak_api.agents.parse import parse_case
@@ -61,6 +62,7 @@ def build_graph(
             return match_case(parsed, table)
 
         matched = validate_with_retry(produce, MatcherOutput, max_attempts=attempts)
+        assert_grounded(parsed, matched)
         return {"matches": matched.model_dump()}
 
     def policy_node(state: AgentState) -> AgentState:

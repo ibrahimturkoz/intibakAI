@@ -200,14 +200,17 @@ async def local_upload(
     document = load_document(db, document_id, principal)
     if document.status != "pending_upload" or not document.storage_key:
         raise HTTPException(status.HTTP_409_CONFLICT, detail="already_submitted")
+    buffer = bytearray()
     try:
-        data = await request.body()
+        async for chunk in request.stream():
+            buffer.extend(chunk)
+            if len(buffer) > settings.upload_max_bytes:
+                raise HTTPException(status.HTTP_413_CONTENT_TOO_LARGE, detail="file_too_large")
     except ClientDisconnect as exc:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, detail="upload_interrupted") from exc
+    data = bytes(buffer)
     if not data:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, detail="empty_upload")
-    if len(data) > settings.upload_max_bytes:
-        raise HTTPException(status.HTTP_413_CONTENT_TOO_LARGE, detail="file_too_large")
     content_type = request.headers.get("content-type", "").split(";")[0].strip()
     if document.content_type and content_type and content_type != document.content_type:
         raise HTTPException(status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, detail="content_type_mismatch")

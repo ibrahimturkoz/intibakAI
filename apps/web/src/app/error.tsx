@@ -8,7 +8,7 @@ export default function Error({
   reset: () => void;
 }) {
   return (
-    <main className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4">
       <h1 className="text-xl font-semibold">Bir hata oluştu</h1>
       <p className="text-sm text-muted-foreground">
         Sayfa yüklenemedi. Lütfen yeniden deneyin. Sorun sürerse destek kodunu paylaşın.
@@ -23,6 +23,6 @@ export default function Error({
       >
         Yeniden dene
       </button>
-    </main>
+    </div>
   );
 }

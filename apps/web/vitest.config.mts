@@ -12,5 +12,20 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     include: ["src/**/*.test.ts", "src/**/*.test.tsx"],
+    testTimeout: 20_000,
+    coverage: {
+      provider: "v8",
+      include: ["src/**/*.{ts,tsx}"],
+      exclude: ["src/**/*.test.{ts,tsx}", "src/test/**", "src/components/ui/**"],
+      reporter: ["text-summary", "text", "json-summary", "html", "lcov"],
+      reportsDirectory: "coverage",
+      skipFull: true,
+      thresholds: {
+        lines: 90,
+        statements: 90,
+        functions: 90,
+        branches: 80,
+      },
+    },
   },
 });

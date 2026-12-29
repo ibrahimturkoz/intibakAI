@@ -1,0 +1,8 @@
+div
+  div .flex.flex-col.gap-3
+    h1 .font-semibold.text-xl
+      "Sayfa bulunamadı"
+    p .text-muted-foreground.text-sm
+      "Aradığınız sayfa yok veya taşınmış olabilir."
+    a href=/ .text-sm.underline
+      "Ana sayfaya dön"

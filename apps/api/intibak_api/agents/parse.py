@@ -10,18 +10,15 @@ from intibak_api.agents.scope import assert_default_flow
 def parse_case(payload: CaseInput | dict[str, object]) -> ParsedCase:
     case = payload if isinstance(payload, CaseInput) else CaseInput.model_validate(payload)
     application_type = assert_default_flow(case.application_type, degree_level=case.degree_level)
-    blob = " ".join(
-        [
-            case.notes,
-            *[course.name for course in case.source_courses],
-            *[course.name for course in case.target_courses],
-            *[
-                topic
-                for course in [*case.source_courses, *case.target_courses]
-                for topic in course.content.weekly_topics
-            ],
-        ]
-    )
+    parts = [case.notes]
+    for course in [*case.source_courses, *case.target_courses]:
+        parts.append(course.name)
+        parts.extend(course.content.weekly_topics)
+        parts.extend(course.content.learning_outcomes)
+        parts.extend(
+            ref.excerpt for ref in (course.source, course.content.source) if ref is not None
+        )
+    blob = " ".join(parts)
     return ParsedCase(
         case_id=case.case_id,
         application_type=application_type,

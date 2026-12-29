@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from intibak_api.agents.grade import convert_grade
+from intibak_api.agents.grade import band_from_coeff, convert_grade
 from intibak_api.agents.rules import RuleTable
 from intibak_api.agents.schemas import (
     CourseRecord,
@@ -28,11 +28,10 @@ def _combined_grade(sources: list[CourseRecord], rules: RuleTable) -> GradeConve
         )
         for course in sources
     ]
-    hundreds = [
-        item.converted_hundred for item in conversions if item.converted_hundred is not None
-    ]
     raw = "+".join(course.grade_raw or course.grade_letter or "?" for course in sources)
-    if not hundreds:
+    hundreds = [item.converted_hundred for item in conversions]
+    coeffs = [item.converted_coeff for item in conversions]
+    if any(value is None for value in hundreds) or any(value is None for value in coeffs):
         return GradeConversion(
             raw=raw,
             table="none",
@@ -40,15 +39,24 @@ def _combined_grade(sources: list[CourseRecord], rules: RuleTable) -> GradeConve
             converted_hundred=None,
             converted_coeff=None,
         )
-    average = round(sum(hundreds) / len(hundreds), 2)
-    table_id = conversions[0].table if len(conversions) == 1 else conversions[0].table
-    converted = convert_grade(raw, rules, grade_hundred=average)
+    if len(conversions) == 1:
+        return conversions[0].model_copy(update={"raw": raw})
+    known_hundreds = [value for value in hundreds if value is not None]
+    known_coeffs = [value for value in coeffs if value is not None]
+    average = round(sum(known_hundreds) / len(known_hundreds), 2)
+    if all(item.table == "source_hundred" for item in conversions):
+        converted = convert_grade(raw, rules, grade_hundred=average)
+        return converted
+    # Keep 4-point grades on the 4-point scale: re-reading the YOK 100-scale
+    # value through the university table would turn CC (2.00) into DC.
+    mean_coeff = round(sum(known_coeffs) / len(known_coeffs), 2)
+    band = band_from_coeff(rules.grade_table_ug, mean_coeff)
     return GradeConversion(
         raw=raw,
-        table=table_id,
-        converted_letter=converted.converted_letter,
-        converted_hundred=converted.converted_hundred,
-        converted_coeff=converted.converted_coeff,
+        table=conversions[0].table,
+        converted_letter=band.letter if band else None,
+        converted_hundred=average,
+        converted_coeff=mean_coeff,
     )
 
 
@@ -143,7 +151,13 @@ def apply_policy(parsed: ParsedCase, matches: MatcherOutput, rules: RuleTable) -
             rule_ids.append("R-EVAL-05")
 
         coeff = grade.converted_coeff
-        if coeff is not None and coeff < rules.defaults.min_grade_coeff_ug:
+        if coeff is None:
+            if disposition == "muaf_onerisi":
+                disposition = "komisyona_birak"
+            flags.append("not_belirsiz")
+            reasons.append("Not okunamadi veya donusturulemedi; komisyona birakilir.")
+            rule_ids.append("R-EVAL-06")
+        elif coeff < rules.defaults.min_grade_coeff_ug:
             if disposition == "muaf_onerisi":
                 disposition = "ret_onerisi"
             flags.append("not_yetersiz")

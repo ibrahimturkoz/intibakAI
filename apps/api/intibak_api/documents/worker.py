@@ -148,12 +148,15 @@ class WorkerSettings:
             process_recommend_job,
             name=PROCESS_RECOMMEND,
             max_tries=_settings.worker_max_tries,
+            # A kept result would block resubmission after undo under the same job id.
+            keep_result=0,
             timeout=_settings.worker_job_timeout_seconds + _JOB_TIMEOUT_GRACE_SECONDS,
         ),
         func(
             process_rag_index_job,
             name=PROCESS_RAG_INDEX,
             max_tries=_settings.worker_max_tries,
+            keep_result=0,
             timeout=_settings.worker_job_timeout_seconds + _JOB_TIMEOUT_GRACE_SECONDS,
         ),
     ]

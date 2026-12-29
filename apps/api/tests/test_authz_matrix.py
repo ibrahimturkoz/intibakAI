@@ -6,7 +6,7 @@ from uuid import UUID, uuid4
 
 import pytest
 from fastapi import FastAPI
-from fastapi.routing import APIRoute
+from fastapi.routing import APIRoute, iter_route_contexts
 from intibak_api.auth.base import ALL_ROLES, Role
 from intibak_api.authz.rbac import ROLE_PERMISSIONS, Permission, has_permission
 
@@ -141,18 +141,19 @@ ROUTE_POLICY: dict[tuple[str, str], tuple[frozenset[Role], dict[str, Any] | None
 }
 
 
-@pytest.fixture
-def matrix_app(tmp_path: Path) -> tuple[FastAPI, dict[Role, UUID]]:
-    app = make_local_app(tmp_path)
+@pytest.fixture(scope="module")
+def matrix_app(tmp_path_factory: pytest.TempPathFactory) -> tuple[FastAPI, dict[Role, UUID]]:
+    app = make_local_app(tmp_path_factory.mktemp("matrix"))
     users = {role: create_user(app, f"{role}@bartin.edu.tr", role) for role in ALL_ROLES}
     return app, users
 
 
 def _routes(app: FastAPI) -> set[tuple[str, str]]:
     found: set[tuple[str, str]] = set()
-    for route in app.routes:
-        if isinstance(route, APIRoute) and route.include_in_schema:
-            found.update((method, route.path) for method in route.methods)
+    # Included routers are nested in app.routes, so walk the flattened contexts.
+    for context in iter_route_contexts(app.routes):
+        if isinstance(context.original_route, APIRoute) and context.path:
+            found.update((method, context.path) for method in context.methods or ())
     return found
 
 
@@ -171,8 +172,57 @@ def _url(path: str) -> str:
 
 def test_every_protected_route_has_a_policy(matrix_app: tuple[FastAPI, dict[Role, UUID]]) -> None:
     app, _ = matrix_app
-    unclassified = _routes(app) - PUBLIC_ROUTES - set(ROUTE_POLICY)
+    routes = _routes(app)
+    unclassified = routes - PUBLIC_ROUTES - set(ROUTE_POLICY)
     assert unclassified == set()
+    stale = set(ROUTE_POLICY) - routes
+    assert stale == set()
+    assert PUBLIC_ROUTES.isdisjoint(ROUTE_POLICY)
+
+
+def test_no_route_is_hidden_from_the_matrix(
+    matrix_app: tuple[FastAPI, dict[Role, UUID]],
+) -> None:
+    app, _ = matrix_app
+    hidden = [
+        context.path
+        for context in iter_route_contexts(app.routes)
+        if isinstance(context.original_route, APIRoute) and not context.include_in_schema
+    ]
+    assert hidden == []
+    documented = {
+        (method.upper(), path)
+        for path, operations in app.openapi()["paths"].items()
+        for method in operations
+    }
+    assert documented == _routes(app)
+
+
+@pytest.mark.parametrize("role", [role for role in ALL_ROLES if role != "student"])
+def test_staff_roles_need_mfa_on_every_allowed_route(
+    matrix_app: tuple[FastAPI, dict[Role, UUID]], role: Role
+) -> None:
+    app, users = matrix_app
+    headers = bearer_for(app, users[role], mfa_verified=False)
+    client = client_for(app)
+    for (method, path), (allowed, body) in ROUTE_POLICY.items():
+        if role in allowed:
+            status = client.request(method, _url(path), json=body, headers=headers).status_code
+            assert status == 401, f"{role} without MFA got {status} on {method} {path}"
+
+
+def test_student_cannot_reach_another_students_resources(tmp_path: Path) -> None:
+    app = make_local_app(tmp_path)
+    owner = bearer_for(app, create_user(app, "a@ogr.bartin.edu.tr", "student"))
+    other = bearer_for(app, create_user(app, "b@ogr.bartin.edu.tr", "student"))
+    client = client_for(app)
+    application_id = client.post("/applications", json={}, headers=owner).json()["id"]
+    for (method, path), (allowed, body) in ROUTE_POLICY.items():
+        if "student" in allowed and "{application_id}" in path:
+            url = path.replace("{application_id}", application_id)
+            status = client.request(method, url, json=body, headers=other).status_code
+            assert status == 404, f"stranger got {status} on {method} {path}"
+    assert client.get("/applications", headers=other).json() == []
 
 
 @pytest.mark.parametrize("key", sorted(ROUTE_POLICY))
@@ -215,8 +265,9 @@ def test_permission_table_is_least_privilege() -> None:
     ]
 
 
-def test_role_change_is_audited(matrix_app: tuple[FastAPI, dict[Role, UUID]]) -> None:
-    app, users = matrix_app
+def test_role_change_is_audited(tmp_path: Path) -> None:
+    app = make_local_app(tmp_path)
+    users = {role: create_user(app, f"{role}@bartin.edu.tr", role) for role in ALL_ROLES}
     headers = bearer_for(app, users["system_admin"])
     client = client_for(app)
     target = users["student"]

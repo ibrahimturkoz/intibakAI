@@ -1,0 +1,98 @@
+{
+  "synthetic": true,
+  "rule_version": "1.0.1",
+  "note": "Sentetik regresyon senaryolari. Gercek komisyon karari degildir; dogruluk iddiasi icermez. Lisansustu md. 5 netlesene kadar disaridadir.",
+  "allowed_application_types": ["muafiyet", "dgs", "yatay_gecis"],
+  "scenarios": [
+    {
+      "id": "muafiyet-uyumlu",
+      "application_type": "muafiyet",
+      "base_case": "synth-muafiyet-ok",
+      "variant": "none",
+      "expect_disposition": "muaf_onerisi",
+      "expect_flags": [],
+      "expect_letter": "BB"
+    },
+    {
+      "id": "muafiyet-dusuk-not",
+      "application_type": "muafiyet",
+      "base_case": "synth-muafiyet-ok",
+      "variant": "low_grade",
+      "expect_disposition": "ret_onerisi",
+      "expect_flags": ["not_yetersiz"],
+      "expect_letter": "DC"
+    },
+    {
+      "id": "dgs-uyumlu",
+      "application_type": "dgs",
+      "base_case": "synth-dgs-ok",
+      "variant": "none",
+      "expect_disposition": "muaf_onerisi",
+      "expect_flags": [],
+      "expect_letter": "CC"
+    },
+    {
+      "id": "dgs-akts-eksik",
+      "application_type": "dgs",
+      "base_case": "synth-dgs-ok",
+      "variant": "ects_deficit",
+      "expect_disposition": "ret_onerisi",
+      "expect_flags": ["akts_farki"],
+      "expect_letter": "CC"
+    },
+    {
+      "id": "yatay-birlesik",
+      "application_type": "yatay_gecis",
+      "base_case": "synth-yatay-ok",
+      "variant": "none",
+      "expect_disposition": "muaf_onerisi",
+      "expect_flags": [],
+      "expect_letter": "BB"
+    },
+    {
+      "id": "yatay-akts-tavan",
+      "application_type": "yatay_gecis",
+      "base_case": "synth-yatay-ok",
+      "variant": "ects_cap",
+      "expect_disposition": "komisyona_birak",
+      "expect_flags": ["akts_tavan_asimi", "istisna_adayi"],
+      "expect_letter": "BB"
+    },
+    {
+      "id": "kural-belirsiz",
+      "application_type": "muafiyet",
+      "base_case": "synth-ambiguous",
+      "variant": "none",
+      "expect_disposition": "komisyona_birak",
+      "expect_flags": ["belirsiz_esleme"],
+      "expect_letter": "BB"
+    },
+    {
+      "id": "kural-md-5-8",
+      "application_type": "muafiyet",
+      "base_case": "synth-rule-58",
+      "variant": "none",
+      "expect_disposition": "komisyona_birak",
+      "expect_flags": ["needs_human"],
+      "expect_letter": "BA"
+    },
+    {
+      "id": "kural-eksik-turkce",
+      "application_type": "muafiyet",
+      "base_case": "synth-missing-tr",
+      "variant": "none",
+      "expect_disposition": "komisyona_birak",
+      "expect_flags": ["eksik_evrak", "elle_kontrol"],
+      "expect_letter": "BB"
+    },
+    {
+      "id": "dgs-eksik-turkce",
+      "application_type": "dgs",
+      "base_case": "synth-dgs-ok",
+      "variant": "missing_turkish",
+      "expect_disposition": "komisyona_birak",
+      "expect_flags": ["eksik_evrak", "elle_kontrol"],
+      "expect_letter": "CC"
+    }
+  ]
+}

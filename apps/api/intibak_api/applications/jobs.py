@@ -28,8 +28,9 @@ def process_recommendation(
             return "missing"
         if application.status == "draft":
             return "cancelled"
-        if application.recommendation_payload and application.status == "awaiting_commission":
-            return "ready"
+        if application.status not in {"queued", "processing"}:
+            # A late or duplicate job must not reopen a reviewed application.
+            return "ready" if application.recommendation_payload else "cancelled"
         application.status = "processing"
         db.commit()
         llm = ResilientLLMProvider(create_llm_provider(settings), settings)

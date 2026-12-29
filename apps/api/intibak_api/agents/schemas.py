@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import unicodedata
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from intibak_api.agents.injection import has_hidden_characters
 from intibak_api.agents.scope import ApplicationType
 
 SuggestionKind = Literal["oneri"]
@@ -15,13 +17,24 @@ PROMPT_VERSION = "v1"
 
 
 class StrictModel(BaseModel):
-    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True, allow_inf_nan=False)
+
+
+def _identifier(value: str) -> str:
+    if has_hidden_characters(value):
+        raise ValueError("identifier contains hidden or control characters")
+    return unicodedata.normalize("NFC", value)
 
 
 class SourceRef(StrictModel):
     document_id: str = Field(min_length=1, max_length=128)
     page: int = Field(ge=1)
     excerpt: str = Field(default="", max_length=500)
+
+    @field_validator("document_id")
+    @classmethod
+    def _clean_document_id(cls, value: str) -> str:
+        return _identifier(value)
 
 
 class CourseContent(StrictModel):
@@ -46,12 +59,30 @@ class CourseRecord(StrictModel):
     content: CourseContent = Field(default_factory=CourseContent)
     source: SourceRef | None = None
 
+    @field_validator("code")
+    @classmethod
+    def _clean_code(cls, value: str) -> str:
+        return _identifier(value)
+
 
 class RequestedMap(StrictModel):
     source_codes: list[str] = Field(min_length=1, max_length=8)
     target_code: str = Field(min_length=1, max_length=64)
     commission_merge_rationale: str | None = Field(default=None, max_length=1000)
     commission_multi_target_rationale: str | None = Field(default=None, max_length=1000)
+
+    @field_validator("source_codes")
+    @classmethod
+    def _unique_sources(cls, value: list[str]) -> list[str]:
+        cleaned = [_identifier(code) for code in value]
+        if len(set(cleaned)) != len(cleaned):
+            raise ValueError("duplicate source course in one mapping")
+        return cleaned
+
+    @field_validator("target_code")
+    @classmethod
+    def _clean_target(cls, value: str) -> str:
+        return _identifier(value)
 
 
 class CaseInput(StrictModel):
@@ -73,6 +104,17 @@ class CaseInput(StrictModel):
         if not value.strip():
             raise ValueError("application_type is required")
         return value
+
+    @model_validator(mode="after")
+    def _unique_courses(self) -> CaseInput:
+        for courses in (self.source_courses, self.target_courses):
+            codes = [course.code for course in courses]
+            if len(set(codes)) != len(codes):
+                raise ValueError("duplicate course code")
+        maps = [(tuple(item.source_codes), item.target_code) for item in self.requested_maps]
+        if len(set(maps)) != len(maps):
+            raise ValueError("duplicate requested mapping")
+        return self
 
 
 class ParsedCase(StrictModel):

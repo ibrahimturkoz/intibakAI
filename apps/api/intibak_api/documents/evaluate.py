@@ -17,6 +17,7 @@ from intibak_api.documents.extraction import EXTRACTOR_VERSION
 from intibak_api.documents.files import SanitizedFile, detect_content_type, sanitize
 from intibak_api.documents.ocr import pixmap_gray
 from intibak_api.documents.pipeline import Extractor
+from intibak_api.runtime import assert_runtime_gates
 
 FIELDS = ("course_code", "course_name", "ects", "grade")
 
@@ -105,6 +106,9 @@ def render_synthetic(lines: list[str], *, scanned: bool, dpi: int = 200) -> Sani
 
 def load_case(case: dict[str, Any], base: Path, settings: Settings, scanned: bool) -> SanitizedFile:
     if case.get("file"):
+        if not settings.real_pilot_data:
+            raise PermissionError("real transcripts need the REAL_PILOT_DATA gate (md. 23, 25)")
+        assert_runtime_gates(settings)
         data = (base / case["file"]).read_bytes()
         content_type = detect_content_type(data)
         if content_type is None:

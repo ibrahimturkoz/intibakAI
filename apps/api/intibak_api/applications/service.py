@@ -7,10 +7,12 @@ from typing import Any
 from uuid import UUID
 
 from fastapi import HTTPException, status
+from pydantic import ValidationError
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
 from intibak_api.agents.graph import recommend
+from intibak_api.agents.schemas import CaseInput
 from intibak_api.agents.scope import OutOfDefaultFlowError, assert_default_flow
 from intibak_api.applications.schemas import (
     AI_DISCLAIMER,
@@ -255,6 +257,10 @@ def patch_draft(
         payload = dict(body.draft_payload)
         payload["application_type"] = application.application_type
         payload["degree_level"] = payload.get("degree_level") or "bachelor"
+        if payload.get("source_courses"):
+            payload = _validated_case(payload, str(application.id))
+        else:
+            payload = {}
         application.draft_payload = payload
     application.missing_docs = missing_turkish(application.draft_payload or {})
     flags = list(application.review_flags or [])
@@ -273,6 +279,25 @@ def patch_draft(
     db.commit()
     db.refresh(application)
     return application
+
+
+def _validated_case(payload: dict[str, Any], fallback_id: str) -> dict[str, Any]:
+    """Schema-check student-supplied drafts and drop commission-only fields."""
+    candidate = dict(payload)
+    candidate["case_id"] = candidate.get("case_id") or fallback_id
+    candidate.setdefault("target_program_ects", 240)
+    try:
+        case = CaseInput.model_validate(candidate)
+    except ValidationError as exc:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_ENTITY, detail="invalid_draft_payload"
+        ) from exc
+    cleaned = case.model_dump(exclude_unset=True)
+    cleaned["case_id"] = case.case_id
+    for mapping in cleaned["requested_maps"]:
+        mapping.pop("commission_merge_rationale", None)
+        mapping.pop("commission_multi_target_rationale", None)
+    return cleaned
 
 
 def _case_payload(application: Application) -> dict[str, Any]:
@@ -316,7 +341,7 @@ def submit_application(
     )
     if int(submitted_today or 0) >= settings.quota_max_submits_per_user_day:
         raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, detail="submit_quota_exceeded")
-    payload = _case_payload(application)
+    payload = _validated_case(_case_payload(application), str(application.id))
     try:
         assert_default_flow(
             str(payload["application_type"]), degree_level=payload.get("degree_level")
@@ -561,6 +586,8 @@ def record_decision(
 def record_exception(
     db: Session, principal: Principal, application: Application, body: ExceptionWrite
 ) -> Decision:
+    if application.status not in PENDING_REVIEW | {"decided"}:
+        raise HTTPException(status.HTTP_409_CONFLICT, detail="not_in_review")
     rationale = body.rationale.strip()
     if len(rationale) < 8:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, detail="rationale_required")

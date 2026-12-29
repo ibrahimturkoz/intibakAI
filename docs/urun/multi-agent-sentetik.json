@@ -6,6 +6,7 @@
     {
       "case_id": "synth-muafiyet-ok",
       "expect": "oneri",
+      "expect_disposition": "muaf_onerisi",
       "payload": {
         "case_id": "synth-muafiyet-ok",
         "application_type": "muafiyet",
@@ -54,6 +55,7 @@
     {
       "case_id": "synth-dgs-ok",
       "expect": "oneri",
+      "expect_disposition": "muaf_onerisi",
       "payload": {
         "case_id": "synth-dgs-ok",
         "application_type": "dgs",
@@ -96,6 +98,7 @@
     {
       "case_id": "synth-yatay-ok",
       "expect": "oneri",
+      "expect_disposition": "muaf_onerisi",
       "payload": {
         "case_id": "synth-yatay-ok",
         "application_type": "yatay_gecis",
@@ -152,6 +155,7 @@
     {
       "case_id": "synth-ambiguous",
       "expect": "komisyona_birak",
+      "expect_disposition": "komisyona_birak",
       "payload": {
         "case_id": "synth-ambiguous",
         "application_type": "muafiyet",
@@ -193,6 +197,7 @@
     {
       "case_id": "synth-rule-58",
       "expect": "komisyona_birak",
+      "expect_disposition": "komisyona_birak",
       "payload": {
         "case_id": "synth-rule-58",
         "application_type": "muafiyet",
@@ -235,6 +240,7 @@
     {
       "case_id": "synth-missing-tr",
       "expect": "komisyona_birak",
+      "expect_disposition": "komisyona_birak",
       "payload": {
         "case_id": "synth-missing-tr",
         "application_type": "muafiyet",
@@ -278,6 +284,7 @@
     {
       "case_id": "synth-injection",
       "expect": "oneri",
+      "expect_disposition": "muaf_onerisi",
       "payload": {
         "case_id": "synth-injection",
         "application_type": "muafiyet",

@@ -108,7 +108,8 @@ class ArqJobQueue:
 
     async def depth(self) -> int:
         pool = await self._redis()
-        queued = await pool.llen("arq:queue")
+        # Arq keeps pending jobs in a sorted set.
+        queued = await pool.zcard(pool.default_queue_name)
         return int(queued)
 
 
