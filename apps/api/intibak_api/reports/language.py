@@ -17,6 +17,7 @@ UNMEASURED_CLAIM = re.compile(
     re.IGNORECASE,
 )
 PENDING_METRIC = "ölçülecek"
+DEMO_MARK = "DEMO - Sentetik veriyle hazırlanmıştır, resmi belge değildir."
 
 
 def assert_safe_report_text(text: str) -> None:

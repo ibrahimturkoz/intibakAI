@@ -56,9 +56,13 @@ def _settings(request: Request) -> Settings:
 
 
 @router.get("/synthetic/cases")
-def synthetic_cases(principal: CanCreate) -> dict[str, Any]:
+def synthetic_cases(request: Request, principal: CanCreate) -> dict[str, Any]:
     _ = principal
-    return {"note": SYNTHETIC_NOTE, "cases": list_synthetic_cases()}
+    return {
+        "note": SYNTHETIC_NOTE,
+        "cases": list_synthetic_cases(),
+        "uploads_enabled": not _settings(request).demo_mode,
+    }
 
 
 @router.post("/applications", status_code=status.HTTP_201_CREATED)
@@ -88,10 +92,10 @@ def get_application(application_id: UUID, principal: CanRead, db: Db) -> Applica
 
 @router.patch("/applications/{application_id}")
 def save_draft(
-    application_id: UUID, body: DraftPatch, principal: CanCreate, db: Db
+    application_id: UUID, body: DraftPatch, request: Request, principal: CanCreate, db: Db
 ) -> ApplicationDetail:
     application = load_application(db, application_id)
-    patch_draft(db, principal, application, body)
+    patch_draft(db, principal, application, body, demo_mode=_settings(request).demo_mode)
     return detail_of(load_application(db, application_id))
 
 

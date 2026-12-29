@@ -124,6 +124,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.response_cache = create_response_cache(resolved)
     app.state.rag = None
     bootstrap_development(resolved, app.state.session_factory)
+    if resolved.demo_mode:
+        from intibak_api.demo import seed_demo
+
+        seed_demo(resolved, app.state.session_factory)
     install_security(app, resolved)
     install_limits(app, resolved)
 

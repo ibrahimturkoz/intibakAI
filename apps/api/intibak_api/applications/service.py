@@ -24,6 +24,7 @@ from intibak_api.applications.schemas import (
     ExceptionWrite,
 )
 from intibak_api.applications.synthetic import (
+    catalog_payload,
     default_payload,
     missing_turkish,
     synthetic_payload,
@@ -236,7 +237,12 @@ def create_application(db: Session, principal: Principal, application_type: str)
 
 
 def patch_draft(
-    db: Session, principal: Principal, application: Application, body: DraftPatch
+    db: Session,
+    principal: Principal,
+    application: Application,
+    body: DraftPatch,
+    *,
+    demo_mode: bool = False,
 ) -> Application:
     user = assert_owner_draft(db, principal, application)
     if body.application_type:
@@ -253,6 +259,11 @@ def patch_draft(
             raise HTTPException(
                 status.HTTP_404_NOT_FOUND, detail="synthetic_case_not_found"
             ) from exc
+    elif demo_mode:
+        source = body.draft_payload or application.draft_payload or {}
+        application.draft_payload = catalog_payload(
+            source.get("case_id"), application.application_type
+        )
     elif body.draft_payload is not None:
         payload = dict(body.draft_payload)
         payload["application_type"] = application.application_type
@@ -341,6 +352,10 @@ def submit_application(
     )
     if int(submitted_today or 0) >= settings.quota_max_submits_per_user_day:
         raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, detail="submit_quota_exceeded")
+    if settings.demo_mode:
+        application.draft_payload = catalog_payload(
+            (application.draft_payload or {}).get("case_id"), application.application_type
+        )
     payload = _validated_case(_case_payload(application), str(application.id))
     try:
         assert_default_flow(

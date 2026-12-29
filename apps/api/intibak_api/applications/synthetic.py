@@ -51,6 +51,15 @@ def default_payload(application_type: str) -> dict[str, Any]:
     return synthetic_payload(preferred, kind)
 
 
+def catalog_payload(case_id: object, application_type: str) -> dict[str, Any]:
+    """Rebuild a payload from the synthetic catalog, ignoring any client-supplied content."""
+    kind = assert_default_flow(application_type)
+    for case in load_eval_set()["cases"]:
+        if case["case_id"] == case_id and case["payload"]["application_type"] == kind:
+            return synthetic_payload(str(case_id), kind)
+    return default_payload(kind)
+
+
 def missing_turkish(payload: dict[str, Any]) -> bool:
     for course in payload.get("source_courses", []):
         content = course.get("content") or {}

@@ -8,6 +8,9 @@ Bu paket, **Google Antigravity** ile proje geliştirmeye başlamak için hazırd
 3. `Customizations` panelinden kuralların aktivasyon modunu kontrol et (Always On / Glob / Model Decision / Manual).
 4. İlk oturumu `docs/todo/00-INDEX.md` ile başlat.
 
+## Demo
+Bağımlılıklar kurulduktan sonra `pnpm demo` sentetik demoyu `http://localhost:3000` adresinde açar. `pnpm demo:reset` demo verisini sıfırlar. Sunum akışı: `docs/demo/sunum-akisi.md`.
+
 ## Çalışma Düzeni (token dostu)
 - **Her oturumda TEK faz.** Agent'a sadece o fazın dosyasını ver: `@docs/todo/03-auth.md`.
 - Her görev bitince `[ ]` → `[x]` yap, oturumu kapat, yenisini aç (bağlam şişmesini önler).

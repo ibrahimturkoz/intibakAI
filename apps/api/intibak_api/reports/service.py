@@ -23,6 +23,7 @@ from intibak_api.reports.invalidate import (
     SUPERSEDED,
     invalidate_application_reports,
 )
+from intibak_api.reports.language import DEMO_MARK
 from intibak_api.reports.pdf import render_report_pdf
 from intibak_api.reports.schemas import ReportOut
 from intibak_api.reports.snapshot import ReportBuildError, build_report_snapshot
@@ -124,6 +125,9 @@ def create_report_job(
         snapshot = build_report_snapshot(application)
     except ReportBuildError as exc:
         raise HTTPException(status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+    if settings.demo_mode:
+        snapshot["demo_mark"] = DEMO_MARK
+        snapshot["title"] = f"DEMO - {snapshot['title']}"
     user = resolve_user(db, principal)
     invalidate_application_reports(db, application)
     row = Report(

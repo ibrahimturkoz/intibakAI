@@ -14,6 +14,7 @@ table { border-collapse: collapse; width: 100%; margin: 8px 0 16px; font-size: 8
 th, td { border: 1px solid #444; padding: 3px; vertical-align: top; text-align: left; }
 caption { text-align: left; font-weight: bold; margin-bottom: 4px; }
 .note { margin: 6px 0; }
+.demo { font-size: 12pt; font-weight: bold; color: #a00; border: 1px solid #a00; padding: 4px; }
 """
 
 
@@ -60,10 +61,14 @@ def render_report_html(snapshot: dict[str, Any]) -> str:
         "</tr>"
         for item in snapshot["metrics"]["rows"]
     )
+    demo_html = (
+        f'<p class="demo">{_e(snapshot["demo_mark"])}</p>' if snapshot.get("demo_mark") else ""
+    )
     html = f"""<!DOCTYPE html>
 <html lang="tr">
 <head><meta charset="utf-8"><title>{_e(snapshot["title"])}</title></head>
 <body>
+  {demo_html}
   <h1>{_e(snapshot["institution"])}</h1>
   <p class="note">{_e(snapshot["title"])}</p>
   <p class="note">{_e(snapshot["ai_disclaimer"])}</p>

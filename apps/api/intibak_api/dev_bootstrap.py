@@ -24,7 +24,7 @@ def bootstrap_development(settings: Settings, factory: sessionmaker[Session]) ->
             db_path.parent.mkdir(parents=True, exist_ok=True)
     init_db(engine)
     with factory() as db:
-        _ensure_mock_accounts(db)
+        _ensure_mock_accounts(db, demo_mode=settings.demo_mode)
         db.commit()
 
 
@@ -37,7 +37,7 @@ def _ensure_role(db: Session, name: str) -> Role:
     return role
 
 
-def _ensure_mock_accounts(db: Session) -> None:
+def _ensure_mock_accounts(db: Session, *, demo_mode: bool = False) -> None:
     institution = db.scalar(select(Institution).where(Institution.name == "Demo Universite"))
     if institution is None:
         institution = Institution(name="Demo Universite", country_code="TR")
@@ -79,7 +79,7 @@ def _ensure_mock_accounts(db: Session) -> None:
         if principal.role == "student":
             student = user
 
-    if student is not None:
+    if student is not None and not demo_mode:
         existing = db.scalar(select(Application).where(Application.user_id == student.id))
         if existing is None:
             db.add(

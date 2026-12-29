@@ -39,6 +39,7 @@ type Detail = {
   missing_docs: boolean;
   next_step: string;
   draft_payload: {
+    case_id?: string;
     source_courses?: { code: string; name: string; grade_raw?: string }[];
     target_courses?: { code: string; name: string }[];
     requested_maps?: { source_codes: string[]; target_code: string }[];
@@ -64,6 +65,7 @@ const TYPES = [
 export function StudentWizard({ applicationId }: { applicationId: string }) {
   const [detail, setDetail] = useState<Detail | null>(null);
   const [cases, setCases] = useState<SyntheticCase[]>([]);
+  const [uploadsEnabled, setUploadsEnabled] = useState(true);
   const [step, setStep] = useState(1);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
@@ -78,8 +80,11 @@ export function StudentWizard({ applicationId }: { applicationId: string }) {
 
   useEffect(() => {
     load().catch((err: unknown) => setError(errorMessage(err).text));
-    api<{ cases: SyntheticCase[] }>("/synthetic/cases")
-      .then((payload) => setCases(payload.cases))
+    api<{ cases: SyntheticCase[]; uploads_enabled?: boolean }>("/synthetic/cases")
+      .then((payload) => {
+        setCases(payload.cases);
+        setUploadsEnabled(payload.uploads_enabled !== false);
+      })
       .catch(() => undefined);
   }, [load]);
 
@@ -302,16 +307,22 @@ export function StudentWizard({ applicationId }: { applicationId: string }) {
             <CardTitle>Belge ve sentetik senaryo</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
-            <form className="space-y-2" onSubmit={(event) => void uploadFile(event)}>
-              <label className="text-sm font-medium" htmlFor="file">
-                Transkript (PDF/PNG/JPG)
-              </label>
-              <input id="file" name="file" type="file" accept=".pdf,.png,.jpg,.jpeg" />
-              <Button type="submit" disabled={busy}>
-                Yükle
-              </Button>
-            </form>
-            {detail.documents.length === 0 ? (
+            {uploadsEnabled ? (
+              <form className="space-y-2" onSubmit={(event) => void uploadFile(event)}>
+                <label className="text-sm font-medium" htmlFor="file">
+                  Transkript (PDF/PNG/JPG)
+                </label>
+                <input id="file" name="file" type="file" accept=".pdf,.png,.jpg,.jpeg" />
+                <Button type="submit" disabled={busy}>
+                  Yükle
+                </Button>
+              </form>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                Demo modunda belge yükleme kapalıdır. Aşağıdan bir sentetik senaryo seçin.
+              </p>
+            )}
+            {!uploadsEnabled ? null : detail.documents.length === 0 ? (
               <StatePanel
                 kind="empty"
                 title="Henüz belge yok"
@@ -338,7 +349,14 @@ export function StudentWizard({ applicationId }: { applicationId: string }) {
                 <Button
                   key={item.case_id}
                   type="button"
-                  variant="outline"
+                  variant={
+                    !uploadsEnabled && detail.draft_payload.case_id === item.case_id
+                      ? "default"
+                      : "outline"
+                  }
+                  aria-pressed={
+                    uploadsEnabled ? undefined : detail.draft_payload.case_id === item.case_id
+                  }
                   onClick={() => void attachCase(item.case_id)}
                 >
                   {item.label}

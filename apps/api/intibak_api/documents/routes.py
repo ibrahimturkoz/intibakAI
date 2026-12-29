@@ -50,6 +50,11 @@ def _settings(request: Request) -> Settings:
     return cast(Settings, request.app.state.settings)
 
 
+def _assert_uploads_open(settings: Settings) -> None:
+    if settings.demo_mode:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="demo_uploads_disabled")
+
+
 def current_user(db: Session, principal: Principal) -> User | None:
     if principal.user_id is not None:
         return db.get(User, principal.user_id)
@@ -95,6 +100,7 @@ def create_upload_url(
     db: Db,
 ) -> UploadUrlResponse:
     settings = _settings(request)
+    _assert_uploads_open(settings)
     user = current_user(db, principal)
     application = db.get(Application, application_id)
     if (
@@ -160,6 +166,7 @@ def complete_upload(
     principal: CanUpload,
     db: Db,
 ) -> DocumentOut:
+    _assert_uploads_open(_settings(request))
     assert_queue_capacity(request)
     document = load_document(db, document_id, principal)
     if document.status != "pending_upload":
@@ -195,6 +202,7 @@ async def local_upload(
 ) -> None:
     """Development-only raw upload when STORAGE_BACKEND=local. Objects are never served back."""
     settings = _settings(request)
+    _assert_uploads_open(settings)
     if settings.storage_backend != "local" or settings.app_env == "production":
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Not found")
     document = load_document(db, document_id, principal)

@@ -25,6 +25,22 @@ def external_model_allowed(settings: Settings) -> bool:
 
 
 def assert_runtime_gates(settings: Settings) -> None:
+    if settings.demo_mode and (
+        settings.app_env != "development"
+        or settings.real_pilot_data
+        or settings.auth_mode != "mock"
+        or settings.llm_provider != "mock"
+        or settings.embedding_provider != "mock"
+        or settings.job_backend != "memory"
+        or settings.storage_backend != "local"
+        or settings.mail_backend != "outbox"
+        or settings.sentry_dsn
+        or not settings.database_url.startswith("sqlite:///")
+        or not settings.database_url.endswith("/demo.db")
+    ):
+        raise RuntimeGateError(
+            "DEMO_MODE requires development, mock services and a dedicated demo.db"
+        )
     if settings.real_pilot_data and settings.app_env != "production":
         raise RuntimeGateError(
             "REAL_PILOT_DATA is allowed only when APP_ENV=production on the BARU host"

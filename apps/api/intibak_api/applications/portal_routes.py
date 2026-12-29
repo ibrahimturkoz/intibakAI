@@ -63,6 +63,7 @@ def auth_config(request: Request) -> dict[str, Any]:
     settings: Settings = request.app.state.settings
     return {
         "auth_mode": settings.auth_mode,
+        "demo_mode": settings.demo_mode,
         "sso_ready": False,
         "mfa_required_for_staff": True,
         "pilot_login": "email_mfa",

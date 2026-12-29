@@ -37,7 +37,10 @@ def _col(index: int) -> str:
 
 
 def render_report_xlsx(snapshot: dict[str, Any]) -> bytes:
-    rows: list[list[str]] = [list(HEADERS)]
+    demo_mark = snapshot.get("demo_mark")
+    rows: list[list[str]] = [[str(demo_mark)]] if demo_mark else []
+    rows.append(list(HEADERS))
+    sheet_name = "DEMO - Karar tablosu" if demo_mark else "Karar tablosu"
     for row in snapshot["rows"]:
         sources = ", ".join(
             f"{code} {name}"
@@ -83,7 +86,7 @@ def render_report_xlsx(snapshot: dict[str, Any]) -> bytes:
         '<?xml version="1.0" encoding="UTF-8"?>'
         '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
         'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
-        '<sheets><sheet name="Karar tablosu" sheetId="1" r:id="rId1"/></sheets></workbook>'
+        f'<sheets><sheet name="{sheet_name}" sheetId="1" r:id="rId1"/></sheets></workbook>'
     )
     content_types = (
         '<?xml version="1.0" encoding="UTF-8"?>'

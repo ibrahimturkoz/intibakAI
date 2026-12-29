@@ -19,7 +19,7 @@ import StudentPage from "@/app/student/page";
 import { api, ApiError, apiPath, errorMessage } from "@/lib/api";
 import { dispositionLabel, statusLabel, typeLabel } from "@/lib/copy";
 import { homeForRole } from "@/lib/roles";
-import { apiGet, getSession } from "@/lib/session";
+import { apiGet, getSession, isDemoMode } from "@/lib/session";
 import { middleware } from "@/middleware";
 import { APP_ID } from "@/test/fixtures";
 
@@ -63,6 +63,20 @@ describe("session", () => {
       throw new Error("down");
     });
     expect(await getSession()).toBeNull();
+  });
+
+  it("reads demo mode from the API", async () => {
+    vi.stubGlobal("fetch", async () => Response.json({ demo_mode: true }));
+    expect(await isDemoMode()).toBe(true);
+    expect(renderToStaticMarkup(await RootLayout({ children: <p>x</p> }))).toContain(
+      "Demo – sentetik veri.",
+    );
+    vi.stubGlobal("fetch", async () => new Response(null, { status: 500 }));
+    expect(await isDemoMode()).toBe(false);
+    vi.stubGlobal("fetch", async () => {
+      throw new Error("down");
+    });
+    expect(await isDemoMode()).toBe(false);
   });
 
   it("maps roles to their home pages", () => {

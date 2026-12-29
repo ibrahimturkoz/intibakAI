@@ -13,6 +13,8 @@ class Settings(BaseSettings):
     )
 
     app_env: Literal["development", "staging", "production"] = "development"
+    # Presentation mode: synthetic cases and mock services only.
+    demo_mode: bool = False
     database_url: str = "sqlite:///./data/intibak.db"
     redis_url: str = "redis://localhost:6379/0"
     qdrant_url: str = "http://localhost:6333"

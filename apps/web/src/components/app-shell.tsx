@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DemoBar } from "@/components/demo-bar";
 import { FeedbackForm } from "@/components/feedback-form";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
@@ -7,9 +8,11 @@ import type { SessionUser } from "@/lib/roles";
 
 export function AppShell({
   user,
+  demo = false,
   children,
 }: {
   user: SessionUser | null;
+  demo?: boolean;
   children: React.ReactNode;
 }) {
   return (
@@ -17,6 +20,7 @@ export function AppShell({
       <a className="skip-link" href="#icerik">
         İçeriğe geç
       </a>
+      {demo ? <DemoBar currentRole={user?.role ?? null} /> : null}
       <header className="border-b border-border">
         <div className="mx-auto flex max-w-6xl flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div>

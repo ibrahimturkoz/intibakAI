@@ -20,8 +20,8 @@ Kaynak: `docs/urun/hoca-gorusmesi.md`. Şimdi sentetik devam (md. 7). Gerçek ve
 - [x] Aşama A — sentetik: motor ve arayüz regresyonu. Doğruluk iddiası yok — `docs/kalite/olcum-raporu-asama-a.md`
 - [ ] Aşama B — 10–20 anonim geçmiş başvuru: ilk gerçek ölçüm. Anonimleştirmeyi BARÜ yapar (md. 23, soru işaretli teyit). Veri yalnız BARÜ ortamında işlenir (md. 25) — **bekliyor**: md. 23 teyidi ve anonim paket yok. İskelet: `apps/api/intibak_api/quality/measurement.py`
 - [ ] Aşama C — 1 fakülte, 50 geçmiş başvuru ve golden set ≥ 50: teslim ölçümü (md. 2, 4, 26) — **bekliyor**: Aşama B tamamlanmadan başlatılmaz
-- [ ] Pilot, canlı başvuruya bağlanmaz. Md. 55 boş; geçmiş dosyada paralel bakış. Komisyon isterse öneriyi görür, resmi karar süreci değişmez (md. 3) — **onay bekliyor**: taslak `docs/kalite/acik-kararlar-taslak.md`
-- [ ] Kullanılabilirlik: md. 53 boş. Komisyon denemesi Faz 07 bitti tanımına bağlı; sayı netleşmeden 5 kişi şartı yazılmaz — **onay bekliyor**: taslak `docs/kalite/acik-kararlar-taslak.md`
+- [ ] Pilot, canlı başvuruya bağlanmaz. Md. 55 boş; geçmiş dosyada paralel bakış. Komisyon isterse öneriyi görür, resmi karar süreci değişmez (md. 3) — **demo kararı**: bağlantı yok, yalnızca sentetik demo. `docs/kalite/acik-kararlar-taslak.md`
+- [ ] Kullanılabilirlik: md. 53 boş. Komisyon denemesi Faz 07 bitti tanımına bağlı; sayı netleşmeden 5 kişi şartı yazılmaz — **demo kararı**: ayrı test yok, sunumda hoca geri bildirimi alınır. `docs/kalite/acik-kararlar-taslak.md`
 
 ## Bitti Tanımı
 - [x] Teslim paketinde ölçüm sonuçları var: en az Aşama A; gerçek veri geldiyse B, hedefe ulaşıldıysa C — `docs/kalite/olcum-raporu-asama-a.md`

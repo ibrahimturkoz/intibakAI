@@ -22,6 +22,20 @@ export async function getSession(): Promise<SessionUser | null> {
   }
 }
 
+export async function isDemoMode(): Promise<boolean> {
+  try {
+    const response = await fetch(`${API_INTERNAL}/auth/config`, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(2000),
+    });
+    if (!response.ok) return false;
+    const config = (await response.json()) as { demo_mode?: boolean };
+    return config.demo_mode === true;
+  } catch {
+    return false;
+  }
+}
+
 export async function apiGet<T>(path: string): Promise<T | null> {
   const jar = await cookies();
   const token = jar.get("intibak_access")?.value;

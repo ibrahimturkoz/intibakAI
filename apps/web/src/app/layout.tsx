@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { headers } from "next/headers";
 import { AppShell } from "@/components/app-shell";
-import { getSession } from "@/lib/session";
+import { getSession, isDemoMode } from "@/lib/session";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -28,7 +28,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const nonce = (await headers()).get("x-nonce") ?? undefined;
-  const user = await getSession();
+  const [user, demo] = await Promise.all([getSession(), isDemoMode()]);
   return (
     <html lang="tr" suppressHydrationWarning>
       <head>
@@ -37,7 +37,9 @@ export default async function RootLayout({
         </script>
       </head>
       <body className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased`}>
-        <AppShell user={user}>{children}</AppShell>
+        <AppShell user={user} demo={demo}>
+          {children}
+        </AppShell>
       </body>
     </html>
   );

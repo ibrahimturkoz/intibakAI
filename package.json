@@ -4,6 +4,8 @@
   "packageManager": "pnpm@12.30.1",
   "scripts": {
     "dev": "pnpm --filter web dev",
+    "demo": "node scripts/demo.mjs",
+    "demo:reset": "node scripts/demo.mjs reset",
     "build": "pnpm --filter web build",
     "lint": "pnpm --filter web lint && pnpm format:check",
     "typecheck": "pnpm --filter web typecheck",
