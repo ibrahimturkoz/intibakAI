@@ -136,6 +136,11 @@ class Application(TimestampMixin, RetentionMixin, Base):
     application_type: Mapped[str] = mapped_column(String(32), nullable=False, default="muafiyet")
     submitted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    draft_payload: Mapped[dict[str, Any]] = mapped_column(JsonType, nullable=False, default=dict)
+    recommendation_payload: Mapped[dict[str, Any] | None] = mapped_column(JsonType, nullable=True)
+    submit_key: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    missing_docs: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    review_flags: Mapped[list[Any]] = mapped_column(JsonType, nullable=False, default=list)
 
     user: Mapped[User] = relationship(back_populates="applications")
     documents: Mapped[list["Document"]] = relationship(back_populates="application")
@@ -222,6 +227,8 @@ class Decision(TimestampMixin, RetentionMixin, Base):
     outcome: Mapped[str] = mapped_column(String(64), nullable=False)
     rationale: Mapped[str | None] = mapped_column(Text, nullable=True)
     ai_suggested: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    exception_kind: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    undone_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     application: Mapped[Application] = relationship(back_populates="decisions")
     match: Mapped[Match | None] = relationship(back_populates="decisions")
@@ -276,3 +283,65 @@ class RegulationRule(TimestampMixin, SoftDeleteMixin, Base):
     payload: Mapped[dict[str, Any]] = mapped_column(JsonType, nullable=False, default=dict)
     effective_from: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+
+
+class KvkkAcknowledgement(TimestampMixin, Base):
+    """Aydinlatma okundu kaydi. Isleme dayanagi acik riza degildir."""
+
+    __tablename__ = "kvkk_acknowledgements"
+    __table_args__ = (
+        UniqueConstraint("user_id", "notice_version", name="uq_kvkk_ack_user_version"),
+        Index("ix_kvkk_ack_user_id", "user_id"),
+    )
+
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"), nullable=False)
+    notice_version: Mapped[str] = mapped_column(String(32), nullable=False)
+    legal_basis: Mapped[str] = mapped_column(String(64), nullable=False)
+
+
+class OptionalConsent(TimestampMixin, Base):
+    """Yalniz istege bagli isler: anonim pilot olcumu ve bildirim."""
+
+    __tablename__ = "optional_consents"
+    __table_args__ = (
+        UniqueConstraint("user_id", "purpose", name="uq_optional_consent_user_purpose"),
+        Index("ix_optional_consents_user_id", "user_id"),
+        CheckConstraint(
+            "purpose IN ('pilot_metrics', 'notifications')",
+            name="ck_optional_consents_purpose",
+        ),
+    )
+
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"), nullable=False)
+    purpose: Mapped[str] = mapped_column(String(32), nullable=False)
+    granted: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+
+
+class Notification(TimestampMixin, Base):
+    __tablename__ = "notifications"
+    __table_args__ = (
+        Index("ix_notifications_user_id", "user_id"),
+        Index("ix_notifications_user_read", "user_id", "read_at"),
+    )
+
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"), nullable=False)
+    application_id: Mapped[UUID | None] = mapped_column(
+        ForeignKey("applications.id"), nullable=True
+    )
+    kind: Mapped[str] = mapped_column(String(32), nullable=False)
+    title: Mapped[str] = mapped_column(String(160), nullable=False)
+    body: Mapped[str] = mapped_column(String(500), nullable=False)
+    read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class Feedback(TimestampMixin, Base):
+    __tablename__ = "feedback"
+    __table_args__ = (Index("ix_feedback_user_id", "user_id"),)
+
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"), nullable=False)
+    page: Mapped[str] = mapped_column(String(160), nullable=False, default="/")
+    message: Mapped[str] = mapped_column(String(2000), nullable=False)

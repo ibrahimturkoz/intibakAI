@@ -1,12 +1,16 @@
 from typing import Annotated
 
-from fastapi import Depends, FastAPI, HTTPException, Request, status
+from fastapi import Depends, FastAPI, HTTPException, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
+from intibak_api.applications.commission_routes import router as commission_router
+from intibak_api.applications.portal_routes import admin_portal_router
+from intibak_api.applications.portal_routes import router as portal_router
+from intibak_api.applications.routes import router as applications_router
 from intibak_api.auth.base import AuthNotConfiguredError, Principal
-from intibak_api.auth.deps import get_current_principal
+from intibak_api.auth.deps import ACCESS_COOKIE, get_current_principal
 from intibak_api.auth.factory import create_auth_provider
 from intibak_api.auth.mock import MockRole
 from intibak_api.auth.routes import admin_router
@@ -15,6 +19,7 @@ from intibak_api.auth.service import AuthFlowError, build_auth_service
 from intibak_api.config import Settings, get_settings
 from intibak_api.crypto.fields import configure_field_encryption
 from intibak_api.db import make_engine, make_session_factory
+from intibak_api.dev_bootstrap import bootstrap_development
 from intibak_api.documents.queue import ArqJobQueue
 from intibak_api.documents.routes import router as documents_router
 from intibak_api.llm.factory import create_llm_provider
@@ -32,7 +37,7 @@ from intibak_api.storage.factory import create_storage
 
 
 class MockLoginRequest(BaseModel):
-    role: MockRole = Field(description="student or commission_chair")
+    role: MockRole = Field(description="pilot demo role")
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -66,6 +71,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.storage = create_storage(resolved)
     app.state.job_queue = ArqJobQueue(resolved.redis_url)
     app.state.rag = None
+    bootstrap_development(resolved, app.state.session_factory)
 
     @app.exception_handler(AuthFlowError)
     def auth_flow_error(_: Request, exc: AuthFlowError) -> JSONResponse:
@@ -75,7 +81,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     if resolved.auth_mode == "local":
         app.include_router(auth_router)
     app.include_router(admin_router)
+    app.include_router(admin_portal_router)
     app.include_router(documents_router)
+    app.include_router(applications_router)
+    app.include_router(commission_router)
+    app.include_router(portal_router)
     app.include_router(rag_router)
 
     app.add_middleware(MetricsMiddleware)
@@ -103,7 +113,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return metrics_response()
 
     @app.post("/auth/mock/login")
-    def mock_login(body: MockLoginRequest) -> dict[str, str]:
+    def mock_login(body: MockLoginRequest, response: Response) -> dict[str, str]:
         if resolved.auth_mode != "mock":
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
@@ -116,11 +126,40 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 status_code=status.HTTP_501_NOT_IMPLEMENTED,
                 detail=str(exc),
             ) from exc
+        response.set_cookie(
+            ACCESS_COOKIE,
+            session.access_token,
+            max_age=resolved.access_token_ttl_minutes * 60,
+            httponly=True,
+            secure=resolved.cookie_secure,
+            samesite="strict",
+            path="/",
+        )
         return {
             "access_token": session.access_token,
             "token_type": session.token_type,
             "role": session.principal.role,
         }
+
+    @app.post("/auth/mock/logout", status_code=status.HTTP_204_NO_CONTENT)
+    def mock_logout(request: Request, response: Response) -> None:
+        if resolved.auth_mode != "mock":
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not found")
+        token = request.cookies.get(ACCESS_COOKIE)
+        header = request.headers.get("Authorization", "")
+        scheme, _, bearer = header.partition(" ")
+        if scheme.lower() == "bearer" and bearer:
+            token = bearer
+        provider = app.state.auth_provider
+        if token and hasattr(provider, "logout"):
+            provider.logout(token)
+        response.delete_cookie(
+            ACCESS_COOKIE,
+            path="/",
+            secure=resolved.cookie_secure,
+            httponly=True,
+            samesite="strict",
+        )
 
     @app.get("/auth/me")
     def auth_me(

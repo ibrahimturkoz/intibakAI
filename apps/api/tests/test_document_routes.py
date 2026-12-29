@@ -84,7 +84,7 @@ def test_student_cannot_touch_another_students_documents(tmp_path: Path) -> None
     assert review.status_code == 200
 
 
-def test_upload_url_needs_presigning_storage(tmp_path: Path) -> None:
+def test_upload_url_uses_local_dev_endpoint(tmp_path: Path) -> None:
     app = make_local_app(tmp_path, storage_path=str(tmp_path / "files"))
     student = create_user(app, "s@ogr.bartin.edu.tr", "student")
     application_id = create_application(app, student)
@@ -93,4 +93,6 @@ def test_upload_url_needs_presigning_storage(tmp_path: Path) -> None:
         json=PDF_BODY,
         headers=bearer_for(app, student),
     )
-    assert response.status_code == 501
+    assert response.status_code == 201
+    document_id = response.json()["document_id"]
+    assert response.json()["upload_url"] == f"/documents/{document_id}/local-upload"

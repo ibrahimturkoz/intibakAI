@@ -18,6 +18,8 @@ DOCUMENT_READERS: frozenset[Role] = frozenset({"student", "commission_member", "
 PUBLIC_ROUTES = {
     ("GET", "/health"),
     ("GET", "/metrics"),
+    ("GET", "/auth/config"),
+    ("GET", "/kvkk"),
     ("POST", "/auth/register"),
     ("POST", "/auth/verify-email"),
     ("POST", "/auth/login"),
@@ -27,6 +29,7 @@ PUBLIC_ROUTES = {
     ("POST", "/auth/password/forgot"),
     ("POST", "/auth/password/reset"),
     ("POST", "/auth/mock/login"),
+    ("POST", "/auth/mock/logout"),
 }
 
 ROUTE_POLICY: dict[tuple[str, str], tuple[frozenset[Role], dict[str, Any] | None]] = {
@@ -51,6 +54,62 @@ ROUTE_POLICY: dict[tuple[str, str], tuple[frozenset[Role], dict[str, Any] | None
             "application_id": "00000000-0000-0000-0000-000000000001",
         },
     ),
+    ("POST", "/documents/{document_id}/local-upload"): (frozenset({"student"}), None),
+    ("GET", "/synthetic/cases"): (frozenset({"student"}), None),
+    ("POST", "/applications"): (frozenset({"student"}), {"application_type": "muafiyet"}),
+    ("GET", "/applications"): (frozenset({"student"}), None),
+    ("GET", "/applications/{application_id}"): (DOCUMENT_READERS, None),
+    ("PATCH", "/applications/{application_id}"): (
+        frozenset({"student"}),
+        {"application_type": "dgs"},
+    ),
+    ("POST", "/applications/{application_id}/synthetic-case"): (
+        frozenset({"student"}),
+        {"case_id": "synth-muafiyet-ok"},
+    ),
+    ("POST", "/applications/{application_id}/submit"): (frozenset({"student"}), {}),
+    ("POST", "/applications/{application_id}/undo"): (frozenset({"student"}), None),
+    ("GET", "/applications/{application_id}/documents"): (DOCUMENT_READERS, None),
+    ("GET", "/commission/applications"): (
+        frozenset({"commission_member", "commission_chair"}),
+        None,
+    ),
+    ("GET", "/commission/applications/{application_id}"): (
+        frozenset({"commission_member", "commission_chair"}),
+        None,
+    ),
+    ("POST", "/commission/applications/{application_id}/decisions"): (
+        frozenset({"commission_member", "commission_chair"}),
+        {
+            "target_code": "BARU-MAT101",
+            "source_codes": ["MAT101"],
+            "outcome": "onay",
+            "rationale": "Icerik uyumu yeterli goruldu.",
+        },
+    ),
+    ("POST", "/commission/applications/{application_id}/exceptions"): (
+        frozenset({"commission_member", "commission_chair"}),
+        {"kind": "ects_cap", "rationale": "YK istisna gerekcesi kayda gecer."},
+    ),
+    ("POST", "/commission/applications/{application_id}/undo"): (
+        frozenset({"commission_member", "commission_chair"}),
+        None,
+    ),
+    ("POST", "/commission/applications/{application_id}/finalize"): (
+        frozenset({"commission_chair"}),
+        None,
+    ),
+    ("GET", "/kvkk/status"): (EVERYONE, None),
+    ("POST", "/kvkk/acknowledge"): (EVERYONE, None),
+    ("GET", "/consents"): (EVERYONE, None),
+    ("PUT", "/consents"): (EVERYONE, {"purpose": "pilot_metrics", "granted": False}),
+    ("GET", "/notifications"): (EVERYONE, None),
+    ("POST", "/notifications/{notification_id}/read"): (EVERYONE, None),
+    ("POST", "/feedback"): (EVERYONE, {"message": "Pilot geri bildirim", "page": "/help"}),
+    ("GET", "/admin/users"): (frozenset({"system_admin"}), None),
+    ("GET", "/admin/rules"): (frozenset({"faculty_admin", "system_admin"}), None),
+    ("GET", "/admin/audit-logs"): (frozenset({"faculty_admin", "system_admin"}), None),
+    ("GET", "/admin/health"): (frozenset({"faculty_admin", "system_admin"}), None),
 }
 
 
@@ -70,7 +129,13 @@ def _routes(app: FastAPI) -> set[tuple[str, str]]:
 
 
 def _url(path: str) -> str:
-    for name in ("{session_id}", "{user_id}", "{application_id}", "{document_id}"):
+    for name in (
+        "{session_id}",
+        "{user_id}",
+        "{application_id}",
+        "{document_id}",
+        "{notification_id}",
+    ):
         path = path.replace(name, str(uuid4()))
     return path
 

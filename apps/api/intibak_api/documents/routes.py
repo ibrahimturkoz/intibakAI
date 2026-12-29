@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import StreamingResponse
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, sessionmaker
+from starlette.requests import ClientDisconnect
 
 from intibak_api.audit import append_audit_log
 from intibak_api.auth.base import Principal
@@ -172,8 +173,51 @@ def complete_upload(
     )
     db.commit()
     queue = cast(JobQueue, request.app.state.job_queue)
-    anyio.from_thread.run(queue.enqueue_document, document.id)
+    try:
+        anyio.from_thread.run(queue.enqueue_document, document.id)
+    except Exception:
+        if _settings(request).app_env != "development":
+            raise
     return DocumentOut.of(document)
+
+
+@router.post("/documents/{document_id}/local-upload", status_code=status.HTTP_204_NO_CONTENT)
+async def local_upload(
+    document_id: UUID,
+    request: Request,
+    principal: CanUpload,
+    db: Db,
+) -> None:
+    """Development-only raw upload when STORAGE_BACKEND=local. Objects are never served back."""
+    settings = _settings(request)
+    if settings.storage_backend != "local" or settings.app_env == "production":
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Not found")
+    document = load_document(db, document_id, principal)
+    if document.status != "pending_upload" or not document.storage_key:
+        raise HTTPException(status.HTTP_409_CONFLICT, detail="already_submitted")
+    try:
+        data = await request.body()
+    except ClientDisconnect as exc:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, detail="upload_interrupted") from exc
+    if not data:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, detail="empty_upload")
+    if len(data) > settings.upload_max_bytes:
+        raise HTTPException(status.HTTP_413_CONTENT_TOO_LARGE, detail="file_too_large")
+    content_type = request.headers.get("content-type", "").split(";")[0].strip()
+    if document.content_type and content_type and content_type != document.content_type:
+        raise HTTPException(status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, detail="content_type_mismatch")
+    request.app.state.storage.put(
+        document.storage_key, data, content_type or "application/octet-stream"
+    )
+    append_audit_log(
+        db,
+        action="document.local_uploaded",
+        resource_type="document",
+        resource_id=str(document.id),
+        actor_user_id=document.application.user_id,
+        details={"size_bytes": len(data)},
+    )
+    db.commit()
 
 
 @router.get("/documents/{document_id}")

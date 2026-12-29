@@ -1,7 +1,9 @@
 export default function Loading() {
   return (
-    <main className="mx-auto flex min-h-svh max-w-2xl items-center p-6" aria-busy="true">
+    <main className="space-y-2" aria-busy="true" aria-live="polite">
       <p>Yükleniyor…</p>
+      <div className="h-4 w-2/3 animate-pulse rounded bg-muted" />
+      <div className="h-24 animate-pulse rounded bg-muted" />
     </main>
   );
 }

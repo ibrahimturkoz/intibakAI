@@ -1,23 +1,40 @@
+import Link from "next/link";
+import { AiDisclaimer } from "@/components/ai-disclaimer";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { getSession, homeForRole } from "@/lib/session";
 
-export default function Home() {
+export default async function Home() {
+  const user = await getSession();
   return (
-    <main className="mx-auto flex min-h-svh max-w-2xl flex-col justify-center gap-6 p-6">
+    <>
       <Card>
         <CardHeader>
           <CardTitle>İntibakAI</CardTitle>
           <CardDescription>
-            Ders denklik önerileri akademisyen onayına gider. Bu ekran altyapı iskeletidir.
+            Ders denklik önerileri akademisyen onayına gider. Yapay zeka nihai karar vermez.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
-          <p className="text-muted-foreground text-sm">
-            Yapay zeka nihai karar vermez. Sonuçlar komisyon incelemesine sunulur.
+          <AiDisclaimer />
+          <p className="text-sm text-muted-foreground">
+            Pilot kapsam: muafiyet, DGS ve yatay geçiş. Lisansüstü başvuru bu sürümde kapalıdır.
           </p>
-          <Button type="button">Sistem hazır</Button>
+          <div className="flex flex-wrap gap-2">
+            {user ? (
+              <Button render={<Link href={homeForRole(user.role)} />}>Panoya git</Button>
+            ) : (
+              <Button render={<Link href="/login" />}>Giriş yap</Button>
+            )}
+            <Button render={<Link href="/kvkk" />} variant="outline">
+              KVKK aydınlatma
+            </Button>
+            <Button render={<Link href="/help" />} variant="outline">
+              Yardım
+            </Button>
+          </div>
         </CardContent>
       </Card>
-    </main>
+    </>
   );
 }

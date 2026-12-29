@@ -1,18 +1,24 @@
 "use client";
 
 export default function Error({
+  error,
   reset,
 }: {
   error: Error & { digest?: string };
   reset: () => void;
 }) {
   return (
-    <main className="mx-auto flex min-h-svh max-w-2xl flex-col justify-center gap-4 p-6">
+    <main className="flex flex-col gap-4">
       <h1 className="text-xl font-semibold">Bir hata oluştu</h1>
-      <p className="text-muted-foreground text-sm">Sayfa yüklenemedi. Lütfen yeniden deneyin.</p>
+      <p className="text-sm text-muted-foreground">
+        Sayfa yüklenemedi. Lütfen yeniden deneyin. Sorun sürerse destek kodunu paylaşın.
+      </p>
+      {error.digest ? (
+        <p className="text-xs text-muted-foreground">Destek kodu: {error.digest}</p>
+      ) : null}
       <button
         type="button"
-        className="bg-primary text-primary-foreground w-fit rounded-lg px-3 py-2 text-sm"
+        className="w-fit rounded-lg bg-primary px-3 py-2 text-sm text-primary-foreground"
         onClick={() => reset()}
       >
         Yeniden dene
