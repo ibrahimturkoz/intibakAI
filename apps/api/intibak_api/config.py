@@ -1,7 +1,7 @@
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -60,6 +60,10 @@ class Settings(BaseSettings):
     smtp_from: str = ""
 
     retention_days: int = Field(default=90, ge=1)
+    # Draft until Student Affairs/legal write a duration (md. 32). Empty: auto-delete off.
+    report_copy_retention_days: int | None = None
+    report_signing_key: str = ""
+    institutional_esign_enabled: bool = False
     storage_backend: Literal["local", "s3"] = "local"
     storage_path: str = "./uploads"
     s3_endpoint: str = "http://localhost:9000"
@@ -126,6 +130,13 @@ class Settings(BaseSettings):
     sentry_dsn: str = ""
     sentry_traces_sample_rate: float = Field(default=0.0, ge=0.0, le=1.0)
     otel_enabled: bool = True
+
+    @field_validator("report_copy_retention_days", mode="before")
+    @classmethod
+    def _empty_report_copy_days(cls, value: object) -> object:
+        if value == "" or value is None:
+            return None
+        return value
 
     def cors_origin_list(self) -> list[str]:
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]

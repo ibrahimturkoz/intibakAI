@@ -33,6 +33,21 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   return (await response.json()) as T;
 }
 
+export async function downloadFile(path: string, filename: string): Promise<void> {
+  const response = await fetch(apiPath(path), { credentials: "include" });
+  const reference = response.headers.get("x-correlation-id") ?? "yok";
+  if (!response.ok) {
+    throw new ApiError(response.status, reference);
+  }
+  const blob = await response.blob();
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
 export function errorMessage(error: unknown): { text: string; reference: string } {
   if (error instanceof ApiError) {
     if (error.status === 401) {

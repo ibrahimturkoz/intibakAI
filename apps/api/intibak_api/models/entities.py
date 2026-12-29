@@ -234,14 +234,32 @@ class Decision(TimestampMixin, RetentionMixin, Base):
     match: Mapped[Match | None] = relationship(back_populates="decisions")
 
 
-class Report(TimestampMixin, SoftDeleteMixin, Base):
+class Report(TimestampMixin, RetentionMixin, Base):
+    """System copy of a decision-support report. Official student files stay in YÖD-0006."""
+
     __tablename__ = "reports"
-    __table_args__ = (Index("ix_reports_application_id", "application_id"),)
+    __table_args__ = (
+        Index("ix_reports_application_id", "application_id"),
+        CheckConstraint(
+            "status IN ('pending', 'ready', 'superseded', 'failed')",
+            name="ck_reports_status",
+        ),
+        CheckConstraint("copy_scope = 'system_copy'", name="ck_reports_copy_scope"),
+    )
 
     id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
     application_id: Mapped[UUID] = mapped_column(ForeignKey("applications.id"), nullable=False)
     generated_by_user_id: Mapped[UUID | None] = mapped_column(ForeignKey("users.id"), nullable=True)
     storage_key: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    excel_storage_key: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    status: Mapped[str] = mapped_column(String(32), nullable=False, default="pending")
+    content_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    server_signature: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    snapshot_payload: Mapped[dict[str, Any] | None] = mapped_column(JsonType, nullable=True)
+    copy_scope: Mapped[str] = mapped_column(String(32), nullable=False, default="system_copy")
+    official_archive: Mapped[str] = mapped_column(String(32), nullable=False, default="YOD-0006")
+    superseded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     application: Mapped[Application] = relationship(back_populates="reports")
 

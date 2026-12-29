@@ -220,6 +220,9 @@ class RecordingQueue:
     async def enqueue_document(self, document_id: UUID) -> None:
         self.enqueued.append(document_id)
 
+    async def enqueue_report(self, report_id: UUID) -> None:
+        self.enqueued.append(report_id)
+
 
 def test_complete_requires_uploaded_object_and_enqueues_once(tmp_path: Path) -> None:
     app, storage = make_doc_app(tmp_path)

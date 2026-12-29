@@ -18,6 +18,8 @@ DOCUMENT_READERS: frozenset[Role] = frozenset({"student", "commission_member", "
 PUBLIC_ROUTES = {
     ("GET", "/health"),
     ("GET", "/metrics"),
+    ("GET", "/public/reports/{report_id}"),
+    ("POST", "/public/reports/{report_id}/verify"),
     ("GET", "/auth/config"),
     ("GET", "/kvkk"),
     ("POST", "/auth/register"),
@@ -110,6 +112,26 @@ ROUTE_POLICY: dict[tuple[str, str], tuple[frozenset[Role], dict[str, Any] | None
     ("GET", "/admin/rules"): (frozenset({"faculty_admin", "system_admin"}), None),
     ("GET", "/admin/audit-logs"): (frozenset({"faculty_admin", "system_admin"}), None),
     ("GET", "/admin/health"): (frozenset({"faculty_admin", "system_admin"}), None),
+    ("POST", "/commission/applications/{application_id}/reports"): (
+        frozenset({"commission_member", "commission_chair"}),
+        None,
+    ),
+    ("GET", "/applications/{application_id}/reports"): (
+        frozenset({"student", "commission_member", "commission_chair", "faculty_admin"}),
+        None,
+    ),
+    ("GET", "/reports/{report_id}"): (
+        frozenset({"student", "commission_member", "commission_chair", "faculty_admin"}),
+        None,
+    ),
+    ("GET", "/reports/{report_id}/pdf"): (
+        frozenset({"student", "commission_member", "commission_chair", "faculty_admin"}),
+        None,
+    ),
+    ("GET", "/reports/{report_id}/xlsx"): (
+        frozenset({"student", "commission_member", "commission_chair", "faculty_admin"}),
+        None,
+    ),
 }
 
 
@@ -135,6 +157,7 @@ def _url(path: str) -> str:
         "{application_id}",
         "{document_id}",
         "{notification_id}",
+        "{report_id}",
     ):
         path = path.replace(name, str(uuid4()))
     return path

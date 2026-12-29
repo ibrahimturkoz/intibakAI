@@ -2,6 +2,7 @@
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { AiDisclaimer } from "@/components/ai-disclaimer";
+import { ReportPanel } from "@/components/report-panel";
 import { StatePanel } from "@/components/state-panel";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -423,6 +424,11 @@ export function CommissionReview({
           ) : null}
         </CardContent>
       </Card>
+      <ReportPanel
+        applicationId={applicationId}
+        canGenerate
+        decided={detail.status === "decided"}
+      />
       {error ? (
         <p role="alert" className="text-sm text-destructive">
           {error}

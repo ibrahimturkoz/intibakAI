@@ -5,6 +5,8 @@ import HelpPage from "@/app/help/page";
 import NotFound from "@/app/not-found";
 import { AiDisclaimer } from "@/components/ai-disclaimer";
 import { StatePanel } from "@/components/state-panel";
+import { ReportPanel } from "@/components/report-panel";
+import { VerifyReport } from "@/components/verify-report";
 
 async function seriousViolations(container: Element) {
   const results = await axe.run(container);
@@ -39,5 +41,21 @@ describe("accessibility", () => {
 
     const missing = render(<NotFound />);
     expect(await seriousViolations(missing.container)).toEqual([]);
+  });
+
+  it("verify page loading state has no serious axe violations", async () => {
+    const { container } = render(<VerifyReport reportId="00000000-0000-0000-0000-000000000001" />);
+    expect(await seriousViolations(container)).toEqual([]);
+  });
+
+  it("report panel empty state has no serious axe violations", async () => {
+    const { container } = render(
+      <ReportPanel
+        applicationId="00000000-0000-0000-0000-000000000001"
+        canGenerate
+        decided={false}
+      />,
+    );
+    expect(await seriousViolations(container)).toEqual([]);
   });
 });

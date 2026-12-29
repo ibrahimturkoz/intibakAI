@@ -15,9 +15,10 @@ from intibak_api.db import make_engine, make_session_factory
 from intibak_api.documents.antivirus import ClamdScanner
 from intibak_api.documents.extraction import TranscriptExtractor
 from intibak_api.documents.pipeline import PipelineDeps, mark_failed, process_document
-from intibak_api.documents.queue import DEAD_LETTER_KEY, PROCESS_DOCUMENT
+from intibak_api.documents.queue import DEAD_LETTER_KEY, PROCESS_DOCUMENT, PROCESS_REPORT
 from intibak_api.llm.factory import create_llm_provider
 from intibak_api.logging import configure_logging
+from intibak_api.reports.jobs import process_report
 from intibak_api.storage.factory import create_storage
 
 logger = logging.getLogger("intibak_api.worker")
@@ -59,6 +60,13 @@ async def dead_letter(redis: Any, document_id: str, exc: BaseException, tries: i
         "at": datetime.now(UTC).isoformat(),
     }
     await redis.lpush(DEAD_LETTER_KEY, json.dumps(entry))
+
+
+async def process_report_job(ctx: dict[str, Any], report_id: str) -> str:
+    deps: PipelineDeps = ctx["deps"]
+    return await asyncio.to_thread(
+        process_report, deps.settings, deps.session_factory, deps.storage, UUID(report_id)
+    )
 
 
 async def process_document_job(ctx: dict[str, Any], document_id: str) -> str:
@@ -106,7 +114,13 @@ class WorkerSettings:
             name=PROCESS_DOCUMENT,
             max_tries=_settings.worker_max_tries,
             timeout=_settings.worker_job_timeout_seconds + _JOB_TIMEOUT_GRACE_SECONDS,
-        )
+        ),
+        func(
+            process_report_job,
+            name=PROCESS_REPORT,
+            max_tries=_settings.worker_max_tries,
+            timeout=_settings.worker_job_timeout_seconds + _JOB_TIMEOUT_GRACE_SECONDS,
+        ),
     ]
     on_startup = startup
     redis_settings = RedisSettings.from_dsn(_settings.redis_url)

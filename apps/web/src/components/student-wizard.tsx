@@ -2,6 +2,7 @@
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { AiDisclaimer } from "@/components/ai-disclaimer";
+import { ReportPanel } from "@/components/report-panel";
 import { StatePanel } from "@/components/state-panel";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -367,7 +368,10 @@ export function StudentWizard({ applicationId }: { applicationId: string }) {
                 Gönderimi geri al
               </Button>
             ) : (
-              <StatePanel kind="success" title="Komisyon incelemesi kaydedildi" />
+              <>
+                <StatePanel kind="success" title="Komisyon incelemesi kaydedildi" />
+                <ReportPanel applicationId={applicationId} canGenerate={false} decided />
+              </>
             )}
           </CardContent>
         </Card>

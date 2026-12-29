@@ -33,6 +33,7 @@ from intibak_api.config import Settings
 from intibak_api.documents.routes import current_user
 from intibak_api.documents.schemas import DocumentOut
 from intibak_api.models.entities import Application, Decision, Match, Notification, User
+from intibak_api.reports.invalidate import invalidate_application_reports
 
 _NOT_FOUND = HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not found")
 EDITABLE = frozenset({"draft"})
@@ -466,6 +467,7 @@ def record_decision(
     db.add(row)
     application.status = "in_review"
     application.decided_at = None
+    invalidate_application_reports(db, application)
     append_audit_log(
         db,
         action="commission.decision_recorded",
@@ -520,6 +522,7 @@ def record_exception(
     flags = list(application.review_flags or [])
     flags.append(f"istisna:{body.kind}")
     application.review_flags = flags
+    invalidate_application_reports(db, application)
     append_audit_log(
         db,
         action="commission.exception_recorded",
@@ -545,6 +548,7 @@ def undo_decision(db: Session, principal: Principal, application: Application) -
     remaining = [row for row in live if row.id != last.id]
     application.status = "in_review" if remaining else "awaiting_commission"
     application.decided_at = None
+    invalidate_application_reports(db, application)
     append_audit_log(
         db,
         action="commission.decision_undone",

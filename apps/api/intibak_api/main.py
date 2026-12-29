@@ -33,6 +33,8 @@ from intibak_api.observability import (
 )
 from intibak_api.rag.embeddings import create_embedding_provider
 from intibak_api.rag.routes import router as rag_router
+from intibak_api.reports.routes import public_router as report_public_router
+from intibak_api.reports.routes import router as reports_router
 from intibak_api.storage.factory import create_storage
 
 
@@ -51,6 +53,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         raise ValueError("AUTH_MODE=local requires FIELD_ENCRYPTION_KEY for TOTP secrets")
     if resolved.app_env == "production":
         create_embedding_provider(resolved)
+        if not resolved.report_signing_key:
+            raise ValueError("REPORT_SIGNING_KEY is required in production")
+        if resolved.institutional_esign_enabled:
+            raise ValueError("Institutional e-sign is not configured; md. 54 is still open")
 
     app = FastAPI(title="IntibakAI API", version="0.1.0")
     app.state.settings = resolved
@@ -87,6 +93,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(commission_router)
     app.include_router(portal_router)
     app.include_router(rag_router)
+    app.include_router(reports_router)
+    app.include_router(report_public_router)
 
     app.add_middleware(MetricsMiddleware)
     app.add_middleware(CorrelationIdMiddleware)

@@ -5,6 +5,7 @@ from typing import Protocol, runtime_checkable
 INCOMING_PREFIX = "incoming/"
 QUARANTINE_PREFIX = "quarantine/"
 CLEAN_PREFIX = "clean/"
+SYSTEM_COPY_PREFIX = "system-copies/"
 
 
 class ObjectNotFoundError(KeyError):

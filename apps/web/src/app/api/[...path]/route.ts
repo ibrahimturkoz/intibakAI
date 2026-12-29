@@ -23,7 +23,13 @@ async function proxy(request: NextRequest, path: string[]): Promise<NextResponse
 
   const upstream = await fetch(target, init);
   const responseHeaders = new Headers();
-  const pass = ["content-type", "x-correlation-id", "retry-after", "cache-control"];
+  const pass = [
+    "content-type",
+    "content-disposition",
+    "x-correlation-id",
+    "retry-after",
+    "cache-control",
+  ];
   for (const key of pass) {
     const value = upstream.headers.get(key);
     if (value) responseHeaders.set(key, value);
