@@ -60,7 +60,7 @@ class MetricsMiddleware(BaseHTTPMiddleware):
 
 
 def setup_sentry(settings: Settings) -> None:
-    if not settings.sentry_dsn:
+    if not settings.sentry_dsn or not settings.sentry_institutional_approved:
         logger.info("sentry_disabled")
         return
     import sentry_sdk

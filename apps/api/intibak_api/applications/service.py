@@ -34,6 +34,7 @@ from intibak_api.documents.routes import current_user
 from intibak_api.documents.schemas import DocumentOut
 from intibak_api.models.entities import Application, Decision, Match, Notification, User
 from intibak_api.reports.invalidate import invalidate_application_reports
+from intibak_api.retention.anonymize import schedule_retention
 
 _NOT_FOUND = HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not found")
 EDITABLE = frozenset({"draft"})
@@ -562,7 +563,10 @@ def undo_decision(db: Session, principal: Principal, application: Application) -
 
 
 def finalize_application(
-    db: Session, principal: Principal, application: Application
+    db: Session,
+    principal: Principal,
+    application: Application,
+    retention_days: int | None = None,
 ) -> Application:
     if not has_permission(principal.role, Permission.DECISION_APPROVE):
         raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Insufficient permissions")
@@ -578,6 +582,8 @@ def finalize_application(
     user = resolve_user(db, principal)
     application.status = "decided"
     application.decided_at = _now()
+    if retention_days is not None:
+        schedule_retention(application, application.decided_at, retention_days)
     notify(
         db,
         user_id=application.user_id,

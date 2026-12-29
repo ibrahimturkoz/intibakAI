@@ -27,6 +27,10 @@ class Settings(BaseSettings):
     gemini_api_key: str = ""
     local_llm_base_url: str = ""
     llm_external_enabled: bool = False
+    llm_legal_approved: bool = False
+    llm_contract_signed: bool = False
+    llm_training_disabled: bool = True
+    llm_region: str = ""
     llm_timeout_seconds: float = Field(default=30.0, ge=1.0, le=120.0)
     llm_max_retries: int = Field(default=3, ge=1, le=5)
     llm_daily_cost_limit: float = Field(default=0.0, ge=0.0)
@@ -59,9 +63,13 @@ class Settings(BaseSettings):
     smtp_password: str = ""
     smtp_from: str = ""
 
-    retention_days: int = Field(default=90, ge=1)
     # Draft until Student Affairs/legal write a duration (md. 32). Empty: auto-delete off.
+    # 90 days remains a written draft only; it is not an approved runtime value.
+    retention_days: int | None = None
     report_copy_retention_days: int | None = None
+    # Draft until BT/legal write a duration (md. 33). Empty: log purge stays off.
+    security_log_retention_days: int | None = None
+    real_pilot_data: bool = False
     report_signing_key: str = ""
     institutional_esign_enabled: bool = False
     storage_backend: Literal["local", "s3"] = "local"
@@ -129,11 +137,17 @@ class Settings(BaseSettings):
 
     sentry_dsn: str = ""
     sentry_traces_sample_rate: float = Field(default=0.0, ge=0.0, le=1.0)
+    sentry_institutional_approved: bool = False
     otel_enabled: bool = True
 
-    @field_validator("report_copy_retention_days", mode="before")
+    @field_validator(
+        "retention_days",
+        "report_copy_retention_days",
+        "security_log_retention_days",
+        mode="before",
+    )
     @classmethod
-    def _empty_report_copy_days(cls, value: object) -> object:
+    def _empty_optional_days(cls, value: object) -> object:
         if value == "" or value is None:
             return None
         return value

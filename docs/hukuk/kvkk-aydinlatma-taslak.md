@@ -1,6 +1,6 @@
 # İntibakAI – KVKK Aydınlatma Metni (TASLAK)
 
-Durum: **Onay bekliyor** (hukuk müşaviri / BARÜ KVKK Komisyonu).  
+Durum: **Onay bekliyor** (hukuk müşaviri / BARÜ KVKK Komisyonu, md. 29). Metin onaylanmadan yayımlanmaz.  
 Dayanak: 6698 sayılı Kanun md. 10; BARÜ YÖD-0033, YÖD-0005.  
 Veri sorumlusu (öneri): Bartın Üniversitesi. İntibakAI işletmecisi: veri işleyen (sözleşme ile).
 

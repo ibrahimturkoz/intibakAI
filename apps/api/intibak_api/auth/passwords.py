@@ -6,6 +6,8 @@ import httpx
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError, VerifyMismatchError
 
+from intibak_api.net.safe_url import assert_safe_outbound_url
+
 logger = logging.getLogger(__name__)
 
 MIN_PASSWORD_LENGTH = 12
@@ -77,7 +79,11 @@ class HIBPBreachChecker:
     """k-anonymity lookup: only the first 5 SHA-1 hex chars leave the server."""
 
     def __init__(self, client: httpx.Client | None = None, timeout: float = 5.0) -> None:
-        self._client = client or httpx.Client(timeout=timeout)
+        self._client = client or httpx.Client(timeout=timeout, follow_redirects=False)
+        assert_safe_outbound_url(
+            HIBP_RANGE_URL,
+            allowed_hosts=frozenset({"api.pwnedpasswords.com"}),
+        )
 
     def is_breached(self, password: str) -> bool:
         digest = hashlib.sha1(password.encode("utf-8"), usedforsecurity=False).hexdigest().upper()

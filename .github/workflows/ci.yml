@@ -41,7 +41,9 @@ jobs:
       - run: uv run --directory apps/api mypy intibak_api
       - run: uv run --directory apps/api pytest
       - run: uv run --directory apps/api python -m intibak_api.agents.evaluate
-      - run: uv run --directory apps/api pip-audit
+      # CVE-2026-137940 is Medium, unfixed on PyPI (Pillow 13.1.0 unpublished).
+      # Uploads reject TIFF; ImageMath is unused. Revisit when a patched release ships.
+      - run: uv run --directory apps/api pip-audit --ignore-vuln CVE-2026-137940
 
   sast:
     runs-on: ubuntu-latest
@@ -88,3 +90,15 @@ jobs:
           severity: CRITICAL,HIGH
           ignore-unfixed: true
           exit-code: "1"
+
+  sbom:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          format: cyclonedx
+          output: sbom.cdx.json
+      - run: test -s sbom.cdx.json

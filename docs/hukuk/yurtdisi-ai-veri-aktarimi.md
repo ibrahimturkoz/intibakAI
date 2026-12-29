@@ -37,3 +37,5 @@ Hukuki dayanak ayrı durur. Geliştirmede `LLMProvider` + `LLM_PROVIDER` fabrika
 
 Karar: Seçenek B  Sağlayıcı Microsoft Azure OpenAI  Bölge AB Data Zone (Global SKU kapalı)  Tarih 2026-12-24  Hukuk onayı + standart sözleşme: bekliyor
 Teknik mimari: 1A Provider Pattern + PII maskeleme  Tarih: 2026-12-23
+
+Faz 09 kapısı: hukuk onayı ve sözleşme yokken **gerçek veya maskeli** başvuru metni dış modele gitmez. Demo mock veya yerel model kullanır. Azure AB teknik aday olarak durur; akademik form onayı (md. 35–38) sayılmaz. Kapı açılırsa: PII maskesi, eğitimde kullanılmama, AB/TR bölge, günlük maliyet limiti zorunludur.

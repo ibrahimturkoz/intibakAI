@@ -22,6 +22,6 @@ Durum: **Onay bekliyor** (hukuk + Öğrenci İşleri + ilgili fakülte).
 İzin veren birim: ________ (pilot fakültesi seçilince belirlenecek)  
 Kapsam: BARÜ ders bilgi paketi / geçmiş anonim başvurular / diğer: ________  
 Amaç: intibak karar destek + pilot ölçüm  
-Süre: Pilot süresi + 2 yıl  
+Süre: Proje bitimine kadar (md. 42). Pilot + 2 yıl önceki takım önerisi hukuk yazana kadar kilitli değildir.  
 Yeniden kullanım (eğitim, yayın): yok  
 İmza: ________  Tarih: ________

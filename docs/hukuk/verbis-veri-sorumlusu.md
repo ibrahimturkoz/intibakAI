@@ -1,6 +1,7 @@
 # VERBİS ve veri sorumlusu rolü (TASLAK)
 
-Durum: **Onay bekliyor** (BARÜ KVKK Komisyonu + hukuk müşaviri).
+Durum: **Onay bekliyor** (BARÜ KVKK Komisyonu + hukuk müşaviri).  
+Hoca formu md. 28 “takım / proje yürütücüsü” işaretlidir. Hukuk teyidi olmadan aşağıdaki işletim modeli **değiştirilmez**.
 
 ## Seçilen model (takım kararı, hukuk onayı bekliyor)
 | Rol | Kim | Gerekçe |

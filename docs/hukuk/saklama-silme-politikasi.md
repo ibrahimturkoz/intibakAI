@@ -21,7 +21,7 @@ Durum: **Onay bekliyor**. X gün değeri hukuk + Öğrenci İşleri kararıdır.
 - İmha tutanağı: tarih, veri kategorisi, yöntem, uygulayan.
 
 ## Teknik karar (3B) – Kapatıldı / Karara Bağlandı
-Karar kesinleştikten `RETENTION_DAYS` (varsayılan 90) sonra kişisel alanlar anonimleştirilir, ham transkript/PDF depodan silinir, anonim karar kaydı istatistik ve model değerlendirmesi için kalır. Hukuk onayı ve imha tutanağı ayrıdır.
+Alanlar hazırdır (`retention_expires_at`, `anonymized_at`, `deleted_at`). `RETENTION_DAYS` boş olduğu sürece otomatik silme **kapalıdır**. 90 gün yalnız taslak öneridir; Öğrenci İşleri / hukuk yazmadan çalışma değeri yapılmaz.
 
 ## Onay
-X = 90 gün. Log süresi = 2 yıl. (Takım kararı 2026-12-24; hukuk + ÖİDB onayı bekliyor.) Onaylayan: ________  Tarih: ________
+X = 90 gün (taslak, kilitli değil). Log süresi kilitli değil (`docs/hukuk/guvenlik-log-suresi.md`). Onaylayan: ________  Tarih: ________

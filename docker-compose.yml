@@ -9,6 +9,7 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-intibak}
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      - ./deploy/postgres/01-harden.sql:/docker-entrypoint-initdb.d/01-harden.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-intibak} -d ${POSTGRES_DB:-intibak}"]
       interval: 5s

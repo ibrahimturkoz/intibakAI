@@ -7,6 +7,9 @@ from intibak_api.storage.factory import create_storage
 
 def main() -> None:
     settings = get_settings()
+    if settings.retention_days is None:
+        print("anonymized_applications=0 retention_closed=1")
+        return
     if settings.field_encryption_key:
         configure_field_encryption(settings.field_encryption_key)
     engine = make_engine(

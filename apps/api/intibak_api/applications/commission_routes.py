@@ -1,7 +1,7 @@
-from typing import Annotated
+from typing import Annotated, cast
 from uuid import UUID
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from sqlalchemy.orm import Session
 
 from intibak_api.applications.schemas import (
@@ -20,6 +20,7 @@ from intibak_api.applications.service import (
 from intibak_api.auth.base import Principal
 from intibak_api.auth.routes import get_db
 from intibak_api.authz.rbac import Permission, require_permission
+from intibak_api.config import Settings
 
 router = APIRouter(tags=["commission"])
 
@@ -80,9 +81,12 @@ def undo_last(application_id: UUID, principal: CanReview, db: Db) -> Application
 
 
 @router.post("/commission/applications/{application_id}/finalize")
-def finalize(application_id: UUID, principal: CanApprove, db: Db) -> ApplicationDetail:
+def finalize(
+    application_id: UUID, principal: CanApprove, db: Db, request: Request
+) -> ApplicationDetail:
     application = load_application(db, application_id)
-    finalize_application(db, principal, application)
+    settings = cast(Settings, request.app.state.settings)
+    finalize_application(db, principal, application, retention_days=settings.retention_days)
     from intibak_api.applications.service import detail_of
 
     return detail_of(load_application(db, application_id))

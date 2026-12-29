@@ -9,8 +9,8 @@
     "typecheck": "pnpm --filter web typecheck",
     "test": "pnpm --filter web test",
     "test:axe": "pnpm --filter web test:axe",
-    "format": "prettier --write package.json pnpm-workspace.yaml apps/web docker-compose.yml docker-compose.dev.yml docker-compose.staging.yml docker-compose.prod.yml .github docs/secret-manager.md docs/environments.md",
-    "format:check": "prettier --check package.json pnpm-workspace.yaml apps/web docker-compose.yml docker-compose.dev.yml docker-compose.staging.yml docker-compose.prod.yml .github docs/secret-manager.md docs/environments.md"
+    "format": "prettier --write package.json pnpm-workspace.yaml apps/web docker-compose.yml docker-compose.dev.yml docker-compose.staging.yml docker-compose.prod.yml .github docs/secret-manager.md docs/environments.md docs/tls.md",
+    "format:check": "prettier --check package.json pnpm-workspace.yaml apps/web docker-compose.yml docker-compose.dev.yml docker-compose.staging.yml docker-compose.prod.yml .github docs/secret-manager.md docs/environments.md docs/tls.md"
   },
   "devDependencies": {
     "prettier": "3.10.3"

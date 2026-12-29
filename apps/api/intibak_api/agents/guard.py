@@ -8,11 +8,17 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from intibak_api.config import Settings
-from intibak_api.llm.base import LLMProvider
+from intibak_api.llm.base import ExternalModelDisabledError, LLMProvider
+from intibak_api.runtime import external_model_allowed
 
-
-class ExternalModelDisabledError(RuntimeError):
-    """Raised when a hosted model is requested without legal/contract enablement."""
+__all__ = [
+    "AgentTimeoutError",
+    "CircuitOpenError",
+    "CostLimitExceededError",
+    "ExternalModelDisabledError",
+    "ModelGuard",
+    "run_with_timeout",
+]
 
 
 class CostLimitExceededError(RuntimeError):
@@ -80,8 +86,7 @@ class ModelGuard:
         self.ledger = CostLedger(daily_limit=self.settings.llm_daily_cost_limit)
 
     def assert_provider_allowed(self) -> None:
-        provider = self.settings.llm_provider
-        if provider in {"openai", "gemini"} and not self.settings.llm_external_enabled:
+        if not external_model_allowed(self.settings):
             raise ExternalModelDisabledError(
                 "external models stay closed until legal review and contract are in place"
             )

@@ -35,6 +35,8 @@ from intibak_api.rag.embeddings import create_embedding_provider
 from intibak_api.rag.routes import router as rag_router
 from intibak_api.reports.routes import public_router as report_public_router
 from intibak_api.reports.routes import router as reports_router
+from intibak_api.runtime import assert_runtime_gates
+from intibak_api.security import install_security
 from intibak_api.storage.factory import create_storage
 
 
@@ -58,7 +60,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if resolved.institutional_esign_enabled:
             raise ValueError("Institutional e-sign is not configured; md. 54 is still open")
 
-    app = FastAPI(title="IntibakAI API", version="0.1.0")
+    assert_runtime_gates(resolved)
+    docs_url = None if resolved.app_env in {"staging", "production"} else "/docs"
+    redoc_url = None if resolved.app_env in {"staging", "production"} else "/redoc"
+    openapi_url = None if resolved.app_env in {"staging", "production"} else "/openapi.json"
+    app = FastAPI(
+        title="IntibakAI API",
+        version="0.1.0",
+        docs_url=docs_url,
+        redoc_url=redoc_url,
+        openapi_url=openapi_url,
+        debug=False,
+    )
     app.state.settings = resolved
     app.state.session_factory = make_session_factory(
         make_engine(
@@ -78,6 +91,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.job_queue = ArqJobQueue(resolved.redis_url)
     app.state.rag = None
     bootstrap_development(resolved, app.state.session_factory)
+    install_security(app, resolved)
 
     @app.exception_handler(AuthFlowError)
     def auth_flow_error(_: Request, exc: AuthFlowError) -> JSONResponse:
@@ -109,6 +123,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.get("/health")
     def health() -> dict[str, str]:
+        if resolved.app_env in {"staging", "production"}:
+            return {"status": "ok"}
         return {
             "status": "ok",
             "llm_provider": resolved.llm_provider,

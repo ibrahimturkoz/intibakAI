@@ -19,6 +19,7 @@ from intibak_api.documents.queue import DEAD_LETTER_KEY, PROCESS_DOCUMENT, PROCE
 from intibak_api.llm.factory import create_llm_provider
 from intibak_api.logging import configure_logging
 from intibak_api.reports.jobs import process_report
+from intibak_api.runtime import assert_runtime_gates
 from intibak_api.storage.factory import create_storage
 
 logger = logging.getLogger("intibak_api.worker")
@@ -95,6 +96,7 @@ async def process_document_job(ctx: dict[str, Any], document_id: str) -> str:
 
 async def startup(ctx: dict[str, Any]) -> None:
     settings = get_settings()
+    assert_runtime_gates(settings)
     configure_logging(settings.log_level)
     if settings.field_encryption_key:
         configure_field_encryption(settings.field_encryption_key)

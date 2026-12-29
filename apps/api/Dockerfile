@@ -21,6 +21,10 @@ COPY docs/mevzuat ./docs/mevzuat
 COPY docs/urun/multi-agent-sentetik.json ./docs/urun/multi-agent-sentetik.json
 RUN uv sync --frozen --no-dev --package intibak-api
 
+RUN useradd --system --uid 10001 --no-create-home --shell /usr/sbin/nologin apiuser \
+    && chown -R 10001:10001 /app
+USER 10001
+
 WORKDIR /app/apps/api
 EXPOSE 8000
-CMD ["uvicorn", "intibak_api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "intibak_api.main:app", "--host", "0.0.0.0", "--port", "8000", "--no-server-header"]

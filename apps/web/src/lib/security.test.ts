@@ -16,4 +16,20 @@ describe("frontend security", () => {
       expect(readFileSync(file, "utf8")).not.toContain("dangerouslySetInnerHTML");
     }
   });
+
+  it("sets HSTS preload and a restrictive Permissions-Policy", () => {
+    const middleware = readFileSync(path.join(__dirname, "../middleware.ts"), "utf8");
+    expect(middleware).toContain("includeSubDomains; preload");
+    expect(middleware).toContain("Permissions-Policy");
+    expect(middleware).toContain("camera=()");
+  });
+
+  it("publishes security.txt with a contact and expiry", () => {
+    const route = readFileSync(
+      path.join(__dirname, "../app/.well-known/security.txt/route.ts"),
+      "utf8",
+    );
+    expect(route).toContain("Contact:");
+    expect(route).toContain("Expires:");
+  });
 });

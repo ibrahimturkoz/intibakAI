@@ -1,4 +1,5 @@
 # İlerleme Notu (max 30 satır; agent günceller)
+
 - Faz 00: hukuk/pilot taslakları yazıldı; kural YAML, metrik, STRIDE, maliyet tamam; hukuki onay, SSO/barındırma, altın set bekliyor.
 - Faz 00 teknik: 1A LLM provider+PII, 2A mock auth, 3B anonim arşiv iskeleti `apps/api` altında.
 - Faz 01: monorepo, web/api iskeleti, Compose, CI, log/metrik kuruldu; Sentry DSN, Docker ve yeşil CI bekliyor.
@@ -9,3 +10,5 @@
 - Hoca formu işlendi: `docs/urun/hoca-gorusmesi.md`. Faz 06–12 buna göre yenilendi. Açık: lisansüstü (md. 5 çift işaret), md. 1/35–38/43–61 boş, veri sorumlusu hukuk teyidi.
 - Faz 06: LangGraph öneri motoru (Parser→Matcher→Policy→Özet); YAML 1.0.1; muafiyet/DGS/yatay geçiş sentetik senaryoları `öneri` üretir, nihai karar yazılmaz. Dış model kapalı.
 - Faz 07: öğrenci sihirbazı, komisyon inceleme, KVKK taslak, isteğe bağlı rıza, uygulama içi bildirim, admin ve sentetik uçtan uca akış yazıldı. SSO, hukuk KVKK onayı, SMTP ve md. 53 kullanılabilirlik denemesi bekliyor.
+- Faz 08: rapor + ölçüm eki; sistem kopyası resmî dosyadan ayrı; saklama günü boş.
+- Faz 09: gerçek veri/dış model/Sentry kapıları kapalı; başlıklar, TLS vekil, SBOM, IDOR/SSRF testleri. Bekliyor: md. 23/28/29/32/33 hukuk-BT yazısı.

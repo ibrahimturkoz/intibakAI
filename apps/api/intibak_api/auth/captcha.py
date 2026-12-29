@@ -4,6 +4,7 @@ from typing import Protocol
 import httpx
 
 from intibak_api.config import Settings
+from intibak_api.net.safe_url import assert_safe_outbound_url
 
 logger = logging.getLogger(__name__)
 
@@ -26,9 +27,14 @@ class SiteverifyCaptchaVerifier:
     """Turnstile and hCaptcha share the same siteverify contract. Fails closed."""
 
     def __init__(self, url: str, secret: str, client: httpx.Client | None = None) -> None:
-        self._url = url
+        self._url = assert_safe_outbound_url(
+            url,
+            allowed_hosts=frozenset(
+                {"challenges.cloudflare.com", "api.hcaptcha.com"},
+            ),
+        )
         self._secret = secret
-        self._client = client or httpx.Client(timeout=5.0)
+        self._client = client or httpx.Client(timeout=5.0, follow_redirects=False)
 
     def verify(self, token: str | None, remote_ip: str | None) -> bool:
         if not token:

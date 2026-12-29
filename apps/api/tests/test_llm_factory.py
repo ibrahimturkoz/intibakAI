@@ -1,6 +1,6 @@
 import pytest
 from intibak_api.config import Settings
-from intibak_api.llm.base import ProviderNotConfiguredError
+from intibak_api.llm.base import ExternalModelDisabledError, ProviderNotConfiguredError
 from intibak_api.llm.factory import create_llm_provider
 from intibak_api.llm.mock import MockLLMProvider
 from intibak_api.llm.pii_redactor import PIIRedactor
@@ -15,9 +15,32 @@ def test_factory_defaults_to_redacting_mock() -> None:
     assert provider.complete("Merhaba") == "MOCK_COMPLETION"
 
 
-@pytest.mark.parametrize("name", ["openai", "gemini", "local"])
-def test_factory_builds_stub_providers(name: str) -> None:
-    provider = create_llm_provider(Settings(llm_provider=name))  # type: ignore[arg-type]
+def test_factory_builds_local_stub() -> None:
+    provider = create_llm_provider(Settings(llm_provider="local"))
+    assert provider.name == "local"
+    with pytest.raises(ProviderNotConfiguredError):
+        provider.complete("ders icerigi")
+
+
+@pytest.mark.parametrize("name", ["openai", "gemini"])
+def test_factory_refuses_external_providers_until_contract(name: str) -> None:
+    with pytest.raises(ExternalModelDisabledError):
+        create_llm_provider(Settings(llm_provider=name))  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize("name", ["openai", "gemini"])
+def test_factory_builds_external_stubs_after_all_gates(name: str) -> None:
+    provider = create_llm_provider(
+        Settings(
+            llm_provider=name,  # type: ignore[arg-type]
+            llm_external_enabled=True,
+            llm_legal_approved=True,
+            llm_contract_signed=True,
+            llm_training_disabled=True,
+            llm_region="eu",
+            llm_daily_cost_limit=1.0,
+        )
+    )
     assert provider.name == name
     with pytest.raises(ProviderNotConfiguredError):
         provider.complete("ders icerigi")
