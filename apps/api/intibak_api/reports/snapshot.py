@@ -4,9 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from intibak_api.applications.schemas import AI_DISCLAIMER
 from intibak_api.models.entities import Application, Decision
-from intibak_api.reports.language import assert_safe_report_text
+from intibak_api.reports.language import ADVISORY_NOTICE, assert_safe_report_text
 from intibak_api.reports.metrics import measurement_appendix
 
 INSTITUTION = "Bartın Üniversitesi"
@@ -187,7 +186,7 @@ def build_report_snapshot(application: Application) -> dict[str, Any]:
         "rule_version": str(recommendation.get("rule_version") or ""),
         "synthetic": True,
         "synthetic_note": SYNTHETIC_NOTE,
-        "ai_disclaimer": AI_DISCLAIMER,
+        "ai_disclaimer": f"{ADVISORY_NOTICE}.",
         "workload_note": WORKLOAD_NOTE,
         "official_file_note": OFFICIAL_FILE_NOTE,
         "commission_status": (

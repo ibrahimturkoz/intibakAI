@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { api, errorMessage } from "@/lib/api";
+import { ADVISORY_NOTICE } from "@/lib/copy";
 import { homeForRole } from "@/lib/roles";
 
 const ROLES = [
@@ -40,7 +41,7 @@ export function DemoBar({ currentRole }: { currentRole: string | null }) {
       <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-2 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm">
           <strong>Demo – sentetik veri.</strong> Tüm başvurular örnektir; gerçek öğrenci verisi
-          yoktur.
+          yoktur. <strong>{ADVISORY_NOTICE}.</strong>
         </p>
         <div role="group" aria-label="Demo rolü" className="flex flex-wrap gap-2">
           {ROLES.map((item) => (

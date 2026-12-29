@@ -8,7 +8,7 @@ from io import BytesIO
 from typing import Any
 from xml.sax.saxutils import escape
 
-from intibak_api.reports.language import assert_safe_report_text
+from intibak_api.reports.language import ADVISORY_NOTICE, assert_safe_report_text
 
 HEADERS = (
     "Kaynak ders",
@@ -73,6 +73,7 @@ def render_report_xlsx(snapshot: dict[str, Any]) -> bytes:
                 "—",
             ]
         )
+    rows.append([f"{ADVISORY_NOTICE}."])
     sheet_rows = []
     for ridx, values in enumerate(rows, start=1):
         cells = "".join(_cell(f"{_col(cidx)}{ridx}", value) for cidx, value in enumerate(values))

@@ -122,6 +122,21 @@ jobs:
           ignore-unfixed: true
           exit-code: "1"
 
+  demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.12"
+      - run: uv sync --frozen --no-dev --package intibak-api
+      - run: docker compose -f docker-compose.demo.yml up --build --wait --wait-timeout 180
+      - run: uv run --directory apps/api python -m intibak_api.demo_smoke
+      - if: failure()
+        run: docker compose -f docker-compose.demo.yml logs
+      - if: always()
+        run: docker compose -f docker-compose.demo.yml down -v
+
   sbom:
     runs-on: ubuntu-latest
     steps:

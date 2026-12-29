@@ -17,6 +17,7 @@ UNMEASURED_CLAIM = re.compile(
     re.IGNORECASE,
 )
 PENDING_METRIC = "ölçülecek"
+ADVISORY_NOTICE = "AI yalnız öneri üretir, nihai karar komisyonundur"
 DEMO_MARK = "DEMO - Sentetik veriyle hazırlanmıştır, resmi belge değildir."
 
 

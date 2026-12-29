@@ -13,3 +13,5 @@
 - Faz 08: rapor + ölçüm eki; sistem kopyası resmî dosyadan ayrı; saklama günü boş.
 - Faz 09: gerçek veri/dış model/Sentry kapıları kapalı; başlıklar, TLS vekil, SBOM, IDOR/SSRF testleri. Bekliyor: md. 23/28/29/32/33 hukuk-BT yazısı.
 - Faz 10: pilot kuyruk+202/SSE, `/health`/`/ready`, Redis önbellek/ETag, rate limit/kota, k6 50 koşu hata %0 / p95 27 ms. Kampüs ölçeği Faz 12; “yüksek trafik hazır” yok.
+- Faz 11: test paketleri ve Aşama A sentetik ölçüm; Aşama B/C bekliyor.
+- Faz 12 Kapı A: demo Compose, teslim raporu ve ölçüm `docs/teslim/`. Kapı B bekliyor; md. 59–61 hoca onayı bekliyor.

@@ -16,6 +16,7 @@ playwright-report
 dist
 uploads
 data
+demo-yedek
 *.db
 *.db-wal
 *.db-shm

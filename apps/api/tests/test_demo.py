@@ -41,6 +41,10 @@ def app(tmp_path: Path) -> FastAPI:
         {"llm_provider": "local"},
         {"job_backend": "arq"},
         {"database_url": "sqlite:///./data/intibak.db"},
+        {"otel_enabled": True},
+        {"sentry_dsn": "https://example.invalid/1"},
+        {"llm_external_enabled": True},
+        {"rate_limit_backend": "redis"},
     ],
 )
 def test_demo_mode_refuses_non_demo_settings(tmp_path: Path, override: dict[str, Any]) -> None:
@@ -125,4 +129,7 @@ def test_cli(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
     monkeypatch.setattr("intibak_api.main.create_app", lambda settings: settings)
     monkeypatch.setattr(uvicorn, "run", lambda target, **kwargs: served.update(kwargs))
     demo.main(["serve", "--port", "8123"])
-    assert served == {"host": "127.0.0.1", "port": 8123}
+    assert served["host"] == "127.0.0.1" and served["port"] == 8123
+    assert served["log_config"] is None and served["access_log"] is False
+    demo.main(["serve", "--container"])
+    assert served["host"] == "0.0.0.0"

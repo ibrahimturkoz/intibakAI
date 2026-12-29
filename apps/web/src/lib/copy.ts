@@ -1,4 +1,5 @@
 export const AI_DISCLAIMER = "AI önerisi, nihai karar komisyonundur";
+export const ADVISORY_NOTICE = "AI yalnız öneri üretir, nihai karar komisyonundur";
 
 export const TYPE_LABELS: Record<string, string> = {
   muafiyet: "Ders muafiyeti",

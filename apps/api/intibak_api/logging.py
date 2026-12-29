@@ -17,6 +17,7 @@ _SKIP_RECORD_KEYS = frozenset(
     {
         "args",
         "asctime",
+        "color_message",
         "created",
         "exc_info",
         "exc_text",

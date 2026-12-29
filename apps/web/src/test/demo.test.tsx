@@ -24,6 +24,7 @@ describe("demo mode", () => {
       </AppShell>,
     );
     expect(screen.getByText("Demo – sentetik veri.")).toBeTruthy();
+    expect(screen.getByText("AI yalnız öneri üretir, nihai karar komisyonundur.")).toBeTruthy();
     expect(await axeViolations(container)).toEqual([]);
   });
 

@@ -1,7 +1,7 @@
 .git
 .github
-.next
-node_modules
+**/.next
+**/node_modules
 **/.venv
 **/__pycache__
 **/.mypy_cache
@@ -10,8 +10,14 @@ node_modules
 .env
 .env.*
 !.env.example
-docs
-uploads
-data
+docs/**
+!docs/mevzuat/intibak-kurallari.yaml
+!docs/urun/multi-agent-sentetik.json
+**/uploads
+**/data
+demo-yedek
+**/test-results
+**/.env
+**/.env.*
 **/coverage
 **/test-results

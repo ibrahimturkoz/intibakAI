@@ -1,6 +1,8 @@
 # Demo sunum akışı
 
-Tüm veriler sentetiktir. Yapay zeka yalnızca öneri üretir; nihai karar komisyonundur.
+Tüm veriler sentetiktir. AI yalnız öneri üretir, nihai karar komisyonundur.
+
+Docker ile çalıştırmak için: `docs/teslim/demo-ortami.md`.
 
 ## Hazırlık
 

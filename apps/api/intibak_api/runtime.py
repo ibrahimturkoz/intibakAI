@@ -35,6 +35,10 @@ def assert_runtime_gates(settings: Settings) -> None:
         or settings.storage_backend != "local"
         or settings.mail_backend != "outbox"
         or settings.sentry_dsn
+        or settings.otel_enabled
+        or settings.llm_external_enabled
+        or settings.rate_limit_backend != "memory"
+        or settings.institutional_esign_enabled
         or not settings.database_url.startswith("sqlite:///")
         or not settings.database_url.endswith("/demo.db")
     ):

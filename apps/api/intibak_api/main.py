@@ -25,6 +25,7 @@ from intibak_api.catalog_routes import router as catalog_router
 from intibak_api.config import Settings, get_settings
 from intibak_api.crypto.fields import configure_field_encryption
 from intibak_api.db import make_engine, make_session_factory
+from intibak_api.demo_monitor import install_demo_monitor
 from intibak_api.dev_bootstrap import bootstrap_development
 from intibak_api.documents.queue import ArqJobQueue, MemoryJobQueue, ResilientJobQueue
 from intibak_api.documents.routes import router as documents_router
@@ -130,6 +131,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         seed_demo(resolved, app.state.session_factory)
     install_security(app, resolved)
     install_limits(app, resolved)
+    if resolved.demo_mode:
+        install_demo_monitor(app)
 
     @app.exception_handler(AuthFlowError)
     def auth_flow_error(_: Request, exc: AuthFlowError) -> JSONResponse:
