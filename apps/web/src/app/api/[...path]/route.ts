@@ -29,6 +29,7 @@ async function proxy(request: NextRequest, path: string[]): Promise<NextResponse
     "x-correlation-id",
     "retry-after",
     "cache-control",
+    "etag",
   ];
   for (const key of pass) {
     const value = upstream.headers.get(key);

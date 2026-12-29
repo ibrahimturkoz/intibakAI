@@ -12,3 +12,4 @@
 - Faz 07: öğrenci sihirbazı, komisyon inceleme, KVKK taslak, isteğe bağlı rıza, uygulama içi bildirim, admin ve sentetik uçtan uca akış yazıldı. SSO, hukuk KVKK onayı, SMTP ve md. 53 kullanılabilirlik denemesi bekliyor.
 - Faz 08: rapor + ölçüm eki; sistem kopyası resmî dosyadan ayrı; saklama günü boş.
 - Faz 09: gerçek veri/dış model/Sentry kapıları kapalı; başlıklar, TLS vekil, SBOM, IDOR/SSRF testleri. Bekliyor: md. 23/28/29/32/33 hukuk-BT yazısı.
+- Faz 10: pilot kuyruk+202/SSE, `/health`/`/ready`, Redis önbellek/ETag, rate limit/kota, k6 50 koşu hata %0 / p95 27 ms. Kampüs ölçeği Faz 12; “yüksek trafik hazır” yok.

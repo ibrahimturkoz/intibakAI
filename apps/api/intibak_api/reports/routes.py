@@ -61,7 +61,11 @@ def _enqueue_or_generate(request: Request, db: Session, report_id: UUID) -> None
         generate_report_artifacts(db, _storage(request), settings, report_id)
         return
     queue = cast(JobQueue, request.app.state.job_queue)
-    anyio.from_thread.run(queue.enqueue_report, report_id)
+    try:
+        anyio.from_thread.run(queue.enqueue_report, report_id)
+    except Exception:
+        # Report row stays pending; recovery/retry can generate later.
+        return
 
 
 @router.post("/commission/applications/{application_id}/reports")

@@ -65,6 +65,18 @@ export function errorMessage(error: unknown): { text: string; reference: string 
         reference: error.reference,
       };
     }
+    if (error.status === 429) {
+      return {
+        text: "Çok fazla istek gönderildi. Lütfen biraz bekleyip yeniden deneyin.",
+        reference: error.reference,
+      };
+    }
+    if (error.status === 503) {
+      return {
+        text: "Sistem yoğun. Başvurunuz kaybolmadı; biraz sonra yeniden deneyin.",
+        reference: error.reference,
+      };
+    }
     return {
       text: "İşlem tamamlanamadı. Biraz sonra yeniden deneyin.",
       reference: error.reference,

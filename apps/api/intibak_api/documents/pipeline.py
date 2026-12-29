@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from intibak_api.audit import append_audit_log
 from intibak_api.config import Settings
+from intibak_api.costs import record_usage
 from intibak_api.documents.antivirus import ScanResult
 from intibak_api.documents.extraction import ExtractionOutcome, ProgressCallback
 from intibak_api.documents.files import (
@@ -196,6 +197,16 @@ def process_document(deps: PipelineDeps, document_id: UUID) -> str:
             status="processed",
             progress=100,
         )
+        record_usage(
+            db,
+            application_id=document.application_id,
+            kind="ocr",
+            units=int(document.page_count or 1),
+            unit_name="page",
+            provider="local",
+            settings=settings,
+        )
+        db.commit()
         return "processed"
 
 

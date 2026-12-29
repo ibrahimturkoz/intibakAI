@@ -33,6 +33,8 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
         response = await call_next(request)
         for key, value in SECURITY_HEADERS.items():
+            if key == "Cache-Control" and "Cache-Control" in response.headers:
+                continue
             response.headers.setdefault(key, value)
         if self._enable_hsts or request.url.scheme == "https":
             response.headers.setdefault(

@@ -34,6 +34,13 @@ class SubmitRequest(StrictModel):
     idempotency_key: str | None = Field(default=None, max_length=64)
 
 
+class SubmitAccepted(BaseModel):
+    job_id: str
+    application_id: UUID
+    status: str
+    accepted: bool = True
+
+
 class SyntheticAttach(StrictModel):
     case_id: str = Field(min_length=1, max_length=64)
 

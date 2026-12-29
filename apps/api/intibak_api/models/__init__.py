@@ -19,6 +19,7 @@ from intibak_api.models.entities import (
     Report,
     Role,
     Syllabus,
+    UsageCost,
     User,
 )
 
@@ -44,5 +45,6 @@ __all__ = [
     "Report",
     "Role",
     "Syllabus",
+    "UsageCost",
     "User",
 ]

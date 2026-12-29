@@ -134,6 +134,19 @@ class Settings(BaseSettings):
 
     db_pool_size: int = Field(default=5, ge=1)
     db_max_overflow: int = Field(default=5, ge=0)
+    slow_query_ms: int = Field(default=200, ge=1, le=10_000)
+
+    # memory = development/tests without a worker; arq = Redis worker (staging/prod).
+    job_backend: Literal["memory", "arq"] = "memory"
+    queue_max_depth: int = Field(default=80, ge=1, le=10_000)
+    cache_ttl_seconds: int = Field(default=60, ge=1, le=3600)
+    api_rate_limit_per_ip: int = Field(default=300, ge=1)
+    api_rate_limit_per_user: int = Field(default=120, ge=1)
+    api_rate_window_seconds: int = Field(default=60, ge=1)
+    quota_max_submits_per_user_day: int = Field(default=60, ge=1)
+    # Unit prices stay 0 until a budget owner writes them (md. 37). Not an Azure invoice.
+    ocr_page_cost_usd: float = Field(default=0.0, ge=0.0)
+    llm_token_cost_usd: float = Field(default=0.0, ge=0.0)
 
     sentry_dsn: str = ""
     sentry_traces_sample_rate: float = Field(default=0.0, ge=0.0, le=1.0)

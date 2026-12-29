@@ -1,15 +1,20 @@
+import time
+from collections.abc import Iterator
 from typing import Annotated, Any, cast
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+import anyio.from_thread
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
+from fastapi.responses import StreamingResponse
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, sessionmaker
 
 from intibak_api.applications.schemas import (
     ApplicationCreate,
     ApplicationDetail,
     ApplicationSummary,
     DraftPatch,
+    SubmitAccepted,
     SubmitRequest,
     SyntheticAttach,
 )
@@ -30,7 +35,10 @@ from intibak_api.auth.base import Principal
 from intibak_api.auth.routes import get_db
 from intibak_api.authz.rbac import Permission, require_any_permission, require_permission
 from intibak_api.config import Settings
+from intibak_api.documents.queue import JobQueue, recommend_job_id
 from intibak_api.documents.schemas import DocumentOut
+from intibak_api.jobs.runtime import schedule_drain
+from intibak_api.limits import assert_queue_capacity
 from intibak_api.models.entities import Application
 
 router = APIRouter(tags=["applications"])
@@ -96,17 +104,75 @@ def attach_synthetic(
     return detail_of(load_application(db, application_id))
 
 
-@router.post("/applications/{application_id}/submit")
+@router.post("/applications/{application_id}/submit", status_code=status.HTTP_202_ACCEPTED)
 def submit(
     application_id: UUID,
     body: SubmitRequest,
     request: Request,
+    background: BackgroundTasks,
     principal: CanCreate,
     db: Db,
-) -> ApplicationDetail:
+) -> SubmitAccepted:
+    assert_queue_capacity(request)
     application = load_application(db, application_id)
     submit_application(db, principal, application, _settings(request), body.idempotency_key)
-    return detail_of(load_application(db, application_id))
+    queue = cast(JobQueue, request.app.state.job_queue)
+    try:
+        anyio.from_thread.run(queue.enqueue_recommend, application.id)
+    except Exception:
+        # Row stays queued; recovery re-enqueues when Redis returns.
+        pass
+    background.add_task(schedule_drain, request.app)
+    return SubmitAccepted(
+        job_id=recommend_job_id(application.id),
+        application_id=application.id,
+        status="queued",
+    )
+
+
+def _sse(event: str, data: str) -> str:
+    return f"event: {event}\ndata: {data}\n\n"
+
+
+def _application_stream(
+    factory: sessionmaker[Session], application_id: UUID, settings: Settings
+) -> Iterator[str]:
+    deadline = time.monotonic() + settings.sse_max_duration_seconds
+    last_sent = ""
+    yield f"retry: {int(settings.sse_poll_interval_seconds * 1000) * 3}\n\n"
+    terminal = {"awaiting_commission", "in_review", "decided", "withdrawn", "draft"}
+    while True:
+        with factory() as session:
+            application = session.get(Application, application_id)
+            snapshot = detail_of(application) if application else None
+        if snapshot is None:
+            yield _sse("error", '{"detail":"not_found"}')
+            return
+        data = snapshot.model_dump_json()
+        if data != last_sent:
+            yield _sse("progress", data)
+            last_sent = data
+        if snapshot.status in terminal and snapshot.status not in {"queued", "processing"}:
+            yield _sse("done", data)
+            return
+        if time.monotonic() >= deadline:
+            yield _sse("timeout", '{"detail":"reconnect"}')
+            return
+        time.sleep(settings.sse_poll_interval_seconds)
+
+
+@router.get("/applications/{application_id}/events")
+def application_events(
+    application_id: UUID, request: Request, principal: CanRead, db: Db
+) -> StreamingResponse:
+    application = load_application(db, application_id)
+    assert_can_read(db, principal, application)
+    factory = cast(sessionmaker[Session], request.app.state.session_factory)
+    return StreamingResponse(
+        _application_stream(factory, application.id, _settings(request)),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
 
 
 @router.post("/applications/{application_id}/undo")
@@ -135,7 +201,7 @@ def list_pending(
     rows = db.scalars(
         select(Application)
         .where(Application.deleted_at.is_(None))
-        .where(Application.status.in_(tuple(PENDING_REVIEW | {"decided", "in_review"})))
+        .where(Application.status.in_(tuple(PENDING_REVIEW | {"decided"})))
         .order_by(Application.submitted_at.desc())
     ).all()
     return [summary_of(row) for row in rows]

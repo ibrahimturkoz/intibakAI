@@ -9,15 +9,23 @@ from uuid import UUID
 from arq import Retry, func
 from arq.connections import RedisSettings
 
+from intibak_api.applications.jobs import process_recommendation
 from intibak_api.config import Settings, get_settings
 from intibak_api.crypto.fields import configure_field_encryption
 from intibak_api.db import make_engine, make_session_factory
 from intibak_api.documents.antivirus import ClamdScanner
 from intibak_api.documents.extraction import TranscriptExtractor
 from intibak_api.documents.pipeline import PipelineDeps, mark_failed, process_document
-from intibak_api.documents.queue import DEAD_LETTER_KEY, PROCESS_DOCUMENT, PROCESS_REPORT
+from intibak_api.documents.queue import (
+    DEAD_LETTER_KEY,
+    PROCESS_DOCUMENT,
+    PROCESS_RAG_INDEX,
+    PROCESS_RECOMMEND,
+    PROCESS_REPORT,
+)
 from intibak_api.llm.factory import create_llm_provider
 from intibak_api.logging import configure_logging
+from intibak_api.rag.jobs import process_rag_index
 from intibak_api.reports.jobs import process_report
 from intibak_api.runtime import assert_runtime_gates
 from intibak_api.storage.factory import create_storage
@@ -41,6 +49,7 @@ def build_deps(settings: Settings) -> PipelineDeps:
         settings.database_url,
         pool_size=settings.db_pool_size,
         max_overflow=settings.db_max_overflow,
+        slow_query_ms=settings.slow_query_ms,
     )
     return PipelineDeps(
         settings=settings,
@@ -68,6 +77,18 @@ async def process_report_job(ctx: dict[str, Any], report_id: str) -> str:
     return await asyncio.to_thread(
         process_report, deps.settings, deps.session_factory, deps.storage, UUID(report_id)
     )
+
+
+async def process_recommend_job(ctx: dict[str, Any], application_id: str) -> str:
+    deps: PipelineDeps = ctx["deps"]
+    return await asyncio.to_thread(
+        process_recommendation, deps.settings, deps.session_factory, UUID(application_id)
+    )
+
+
+async def process_rag_index_job(ctx: dict[str, Any]) -> str:
+    deps: PipelineDeps = ctx["deps"]
+    return await asyncio.to_thread(process_rag_index, deps.settings, deps.session_factory)
 
 
 async def process_document_job(ctx: dict[str, Any], document_id: str) -> str:
@@ -120,6 +141,18 @@ class WorkerSettings:
         func(
             process_report_job,
             name=PROCESS_REPORT,
+            max_tries=_settings.worker_max_tries,
+            timeout=_settings.worker_job_timeout_seconds + _JOB_TIMEOUT_GRACE_SECONDS,
+        ),
+        func(
+            process_recommend_job,
+            name=PROCESS_RECOMMEND,
+            max_tries=_settings.worker_max_tries,
+            timeout=_settings.worker_job_timeout_seconds + _JOB_TIMEOUT_GRACE_SECONDS,
+        ),
+        func(
+            process_rag_index_job,
+            name=PROCESS_RAG_INDEX,
             max_tries=_settings.worker_max_tries,
             timeout=_settings.worker_job_timeout_seconds + _JOB_TIMEOUT_GRACE_SECONDS,
         ),

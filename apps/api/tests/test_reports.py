@@ -27,9 +27,10 @@ def _decided_application(tmp_path: Path) -> tuple[object, dict[str, str], dict[s
     submitted = client.post(
         f"/applications/{application_id}/submit", json={}, headers=student_headers
     )
-    assert submitted.status_code == 200
-    target = submitted.json()["recommendation"]["items"][0]["target_code"]
-    source = submitted.json()["recommendation"]["items"][0]["source_codes"]
+    assert submitted.status_code == 202
+    detail = client.get(f"/applications/{application_id}", headers=student_headers).json()
+    target = detail["recommendation"]["items"][0]["target_code"]
+    source = detail["recommendation"]["items"][0]["source_codes"]
     client.post(
         f"/commission/applications/{application_id}/exceptions",
         json={"kind": "ects_cap", "rationale": "YK yuzde 50 istisnasi gerekceli kayit."},

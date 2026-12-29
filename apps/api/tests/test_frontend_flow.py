@@ -35,8 +35,9 @@ def test_synthetic_student_to_commission_flow_keeps_ai_as_suggestion(tmp_path: P
         json={"idempotency_key": "once-1"},
         headers=student_headers,
     )
-    assert submitted.status_code == 200
-    body = submitted.json()
+    assert submitted.status_code == 202
+    assert submitted.json()["job_id"]
+    body = client.get(f"/applications/{application_id}", headers=student_headers).json()
     assert body["status"] == "awaiting_commission"
     assert body["missing_docs"] is True
     assert body["recommendation"]["kind"] == "oneri"
@@ -49,7 +50,7 @@ def test_synthetic_student_to_commission_flow_keeps_ai_as_suggestion(tmp_path: P
         json={"idempotency_key": "once-1"},
         headers=student_headers,
     )
-    assert again.status_code == 200
+    assert again.status_code == 202
 
     factory = app.state.session_factory
     with factory() as db:
@@ -129,7 +130,7 @@ def test_optional_consent_is_not_required_and_graduate_type_is_closed(tmp_path: 
     submitted = client.post(
         f"/applications/{created.json()['id']}/submit", json={}, headers=headers
     )
-    assert submitted.status_code == 200
+    assert submitted.status_code == 202
 
     blocked = client.post("/applications", json={"application_type": "lisansustu"}, headers=headers)
     assert blocked.status_code == 422
@@ -151,7 +152,9 @@ def test_ambiguous_and_rule_58_stay_with_commission(tmp_path: Path) -> None:
             headers=headers,
         )
         submitted = client.post(f"/applications/{application_id}/submit", json={}, headers=headers)
-        items = submitted.json()["recommendation"]["items"]
+        assert submitted.status_code == 202
+        detail = client.get(f"/applications/{application_id}", headers=headers).json()
+        items = detail["recommendation"]["items"]
         assert items
         assert all(item["disposition"] == "komisyona_birak" for item in items)
-        assert submitted.json()["recommendation"]["final_decision"] is None
+        assert detail["recommendation"]["final_decision"] is None

@@ -17,6 +17,7 @@ DOCUMENT_READERS: frozenset[Role] = frozenset({"student", "commission_member", "
 
 PUBLIC_ROUTES = {
     ("GET", "/health"),
+    ("GET", "/ready"),
     ("GET", "/metrics"),
     ("GET", "/public/reports/{report_id}"),
     ("POST", "/public/reports/{report_id}/verify"),
@@ -36,6 +37,9 @@ PUBLIC_ROUTES = {
 
 ROUTE_POLICY: dict[tuple[str, str], tuple[frozenset[Role], dict[str, Any] | None]] = {
     ("GET", "/auth/me"): (EVERYONE, None),
+    ("GET", "/catalog"): (EVERYONE, None),
+    ("GET", "/rules"): (EVERYONE, None),
+    ("GET", "/applications/{application_id}/events"): (DOCUMENT_READERS, None),
     ("GET", "/auth/sessions"): (EVERYONE, None),
     ("DELETE", "/auth/sessions/{session_id}"): (EVERYONE, None),
     ("POST", "/auth/logout"): (EVERYONE, None),
@@ -112,6 +116,8 @@ ROUTE_POLICY: dict[tuple[str, str], tuple[frozenset[Role], dict[str, Any] | None
     ("GET", "/admin/rules"): (frozenset({"faculty_admin", "system_admin"}), None),
     ("GET", "/admin/audit-logs"): (frozenset({"faculty_admin", "system_admin"}), None),
     ("GET", "/admin/health"): (frozenset({"faculty_admin", "system_admin"}), None),
+    ("GET", "/admin/costs"): (frozenset({"faculty_admin", "system_admin"}), None),
+    ("POST", "/admin/rag/reindex"): (frozenset({"faculty_admin", "system_admin"}), None),
     ("POST", "/commission/applications/{application_id}/reports"): (
         frozenset({"commission_member", "commission_chair"}),
         None,

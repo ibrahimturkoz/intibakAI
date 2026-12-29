@@ -1,8 +1,9 @@
 from datetime import UTC, datetime
-from typing import Annotated, Any
+from typing import Annotated, Any, cast
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+import anyio.from_thread
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -20,6 +21,9 @@ from intibak_api.auth.deps import get_current_principal
 from intibak_api.auth.routes import get_db
 from intibak_api.authz.rbac import Permission, require_permission
 from intibak_api.config import Settings
+from intibak_api.costs import daily_estimated_usd
+from intibak_api.documents.queue import JobQueue, rag_index_job_id
+from intibak_api.jobs.runtime import schedule_drain
 from intibak_api.models.entities import (
     AuditLog,
     Feedback,
@@ -28,6 +32,7 @@ from intibak_api.models.entities import (
     OptionalConsent,
     RegulationRule,
     Role,
+    UsageCost,
     User,
 )
 
@@ -288,4 +293,45 @@ def admin_health(
         "mail_backend": settings.mail_backend,
         "smtp_configured": bool(settings.smtp_host),
         "synthetic_ui": settings.app_env != "production",
+    }
+
+
+@admin_portal_router.post("/rag/reindex", status_code=status.HTTP_202_ACCEPTED)
+def reindex_catalog(
+    request: Request,
+    background: BackgroundTasks,
+    _: Annotated[Principal, Depends(require_permission(Permission.AUDIT_READ))],
+) -> dict[str, str]:
+    queue = cast(JobQueue, request.app.state.job_queue)
+    try:
+        anyio.from_thread.run(queue.enqueue_rag_index)
+    except Exception:
+        pass
+    background.add_task(schedule_drain, request.app)
+    return {"job_id": rag_index_job_id(), "status": "queued"}
+
+
+@admin_portal_router.get("/costs")
+def list_costs(
+    _: Annotated[Principal, Depends(require_permission(Permission.AUDIT_READ))],
+    db: Db,
+    request: Request,
+) -> dict[str, Any]:
+    settings: Settings = request.app.state.settings
+    rows = db.scalars(select(UsageCost).order_by(UsageCost.created_at.desc()).limit(100)).all()
+    return {
+        "daily_estimated_usd": daily_estimated_usd(db),
+        "daily_limit": settings.llm_daily_cost_limit,
+        "limit_note": "Md. 37 boş; tavan config değeridir, Azure bütçe sayısı değildir.",
+        "items": [
+            {
+                "application_id": str(row.application_id),
+                "kind": row.kind,
+                "units": row.units,
+                "unit_name": row.unit_name,
+                "estimated_usd": float(row.estimated_usd),
+                "provider": row.provider,
+            }
+            for row in rows
+        ],
     }

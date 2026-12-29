@@ -4,7 +4,7 @@ from typing import Annotated, cast
 from uuid import UUID
 
 import anyio.from_thread
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
 from fastapi.responses import StreamingResponse
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, sessionmaker
@@ -28,6 +28,8 @@ from intibak_api.documents.schemas import (
     UploadUrlRequest,
     UploadUrlResponse,
 )
+from intibak_api.jobs.runtime import schedule_drain
+from intibak_api.limits import assert_queue_capacity
 from intibak_api.models.entities import Application, Document, Extraction, User
 from intibak_api.storage.base import INCOMING_PREFIX, UploadPresigner
 
@@ -154,9 +156,11 @@ def create_upload_url(
 def complete_upload(
     document_id: UUID,
     request: Request,
+    background: BackgroundTasks,
     principal: CanUpload,
     db: Db,
 ) -> DocumentOut:
+    assert_queue_capacity(request)
     document = load_document(db, document_id, principal)
     if document.status != "pending_upload":
         raise HTTPException(status.HTTP_409_CONFLICT, detail="already_submitted")
@@ -176,8 +180,9 @@ def complete_upload(
     try:
         anyio.from_thread.run(queue.enqueue_document, document.id)
     except Exception:
-        if _settings(request).app_env != "development":
-            raise
+        # Document row stays queued so a later recovery pass can retry.
+        pass
+    background.add_task(schedule_drain, request.app)
     return DocumentOut.of(document)
 
 

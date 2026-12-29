@@ -1,9 +1,13 @@
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
+from redis import Redis
+from sqlalchemy import text
 
 from intibak_api.applications.commission_routes import router as commission_router
 from intibak_api.applications.portal_routes import admin_portal_router
@@ -16,12 +20,16 @@ from intibak_api.auth.mock import MockRole
 from intibak_api.auth.routes import admin_router
 from intibak_api.auth.routes import router as auth_router
 from intibak_api.auth.service import AuthFlowError, build_auth_service
+from intibak_api.cache import create_response_cache
+from intibak_api.catalog_routes import router as catalog_router
 from intibak_api.config import Settings, get_settings
 from intibak_api.crypto.fields import configure_field_encryption
 from intibak_api.db import make_engine, make_session_factory
 from intibak_api.dev_bootstrap import bootstrap_development
-from intibak_api.documents.queue import ArqJobQueue
+from intibak_api.documents.queue import ArqJobQueue, MemoryJobQueue, ResilientJobQueue
 from intibak_api.documents.routes import router as documents_router
+from intibak_api.jobs.runtime import drain_memory_jobs, recover_queued_jobs, start_drain_thread
+from intibak_api.limits import install_limits
 from intibak_api.llm.factory import create_llm_provider
 from intibak_api.logging import configure_logging
 from intibak_api.observability import (
@@ -44,6 +52,14 @@ class MockLoginRequest(BaseModel):
     role: MockRole = Field(description="pilot demo role")
 
 
+def _build_queue(settings: Settings) -> tuple[object, MemoryJobQueue]:
+    memory = MemoryJobQueue()
+    if settings.job_backend == "arq":
+        fallback = memory if settings.app_env == "development" else None
+        return ResilientJobQueue(ArqJobQueue(settings.redis_url), fallback), memory
+    return memory, memory
+
+
 def create_app(settings: Settings | None = None) -> FastAPI:
     resolved = settings or get_settings()
     configure_logging(resolved.log_level)
@@ -64,6 +80,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     docs_url = None if resolved.app_env in {"staging", "production"} else "/docs"
     redoc_url = None if resolved.app_env in {"staging", "production"} else "/redoc"
     openapi_url = None if resolved.app_env in {"staging", "production"} else "/openapi.json"
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        try:
+            await recover_queued_jobs(app)
+        except Exception:
+            pass
+        if resolved.app_env == "development" or resolved.job_backend == "memory":
+            drain_memory_jobs(app)
+            start_drain_thread(app)
+        yield
+
     app = FastAPI(
         title="IntibakAI API",
         version="0.1.0",
@@ -71,6 +99,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         redoc_url=redoc_url,
         openapi_url=openapi_url,
         debug=False,
+        lifespan=lifespan,
     )
     app.state.settings = resolved
     app.state.session_factory = make_session_factory(
@@ -78,6 +107,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             resolved.database_url,
             pool_size=resolved.db_pool_size,
             max_overflow=resolved.db_max_overflow,
+            slow_query_ms=resolved.slow_query_ms,
         )
     )
     app.state.auth_service = (
@@ -88,10 +118,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.auth_provider = create_auth_provider(resolved, app.state.auth_service)
     app.state.llm_provider = create_llm_provider(resolved)
     app.state.storage = create_storage(resolved)
-    app.state.job_queue = ArqJobQueue(resolved.redis_url)
+    queue, memory_jobs = _build_queue(resolved)
+    app.state.job_queue = queue
+    app.state.memory_jobs = memory_jobs
+    app.state.response_cache = create_response_cache(resolved)
     app.state.rag = None
     bootstrap_development(resolved, app.state.session_factory)
     install_security(app, resolved)
+    install_limits(app, resolved)
 
     @app.exception_handler(AuthFlowError)
     def auth_flow_error(_: Request, exc: AuthFlowError) -> JSONResponse:
@@ -109,6 +143,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(rag_router)
     app.include_router(reports_router)
     app.include_router(report_public_router)
+    app.include_router(catalog_router)
 
     app.add_middleware(MetricsMiddleware)
     app.add_middleware(CorrelationIdMiddleware)
@@ -117,7 +152,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_origins=resolved.cors_origin_list(),
         allow_credentials=True,
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
-        allow_headers=["Authorization", "Content-Type", "X-Correlation-ID"],
+        allow_headers=[
+            "Authorization",
+            "Content-Type",
+            "X-Correlation-ID",
+            "If-None-Match",
+        ],
     )
     setup_otel(app, resolved)
 
@@ -131,6 +171,30 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "auth_mode": resolved.auth_mode,
             "app_env": resolved.app_env,
         }
+
+    @app.get("/ready")
+    def ready() -> JSONResponse:
+        checks: dict[str, str] = {"database": "ok", "redis": "ok", "qdrant": "ok"}
+        try:
+            with app.state.session_factory() as db:
+                db.execute(text("SELECT 1"))
+        except Exception:
+            checks["database"] = "down"
+        try:
+            Redis.from_url(
+                resolved.redis_url, socket_connect_timeout=0.2, socket_timeout=0.2
+            ).ping()
+        except Exception:
+            checks["redis"] = "degraded"
+        try:
+            import httpx
+
+            httpx.get(f"{resolved.qdrant_url.rstrip('/')}/readyz", timeout=1.0)
+        except Exception:
+            checks["qdrant"] = "degraded"
+        status_value = "ok" if checks["database"] == "ok" else "down"
+        code = 200 if status_value == "ok" else 503
+        return JSONResponse({"status": status_value, "checks": checks}, status_code=code)
 
     @app.get("/metrics")
     def metrics() -> object:

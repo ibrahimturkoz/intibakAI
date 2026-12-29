@@ -7,7 +7,7 @@ from typing import Any
 from uuid import UUID
 
 from fastapi import HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
 from intibak_api.agents.graph import recommend
@@ -30,15 +30,20 @@ from intibak_api.audit import append_audit_log
 from intibak_api.auth.base import Principal
 from intibak_api.authz.rbac import Permission, has_permission
 from intibak_api.config import Settings
+from intibak_api.costs import daily_limit_reached, estimate_tokens, record_usage
 from intibak_api.documents.routes import current_user
 from intibak_api.documents.schemas import DocumentOut
+from intibak_api.llm.base import LLMProvider
+from intibak_api.llm.mock import MockLLMProvider
 from intibak_api.models.entities import Application, Decision, Match, Notification, User
 from intibak_api.reports.invalidate import invalidate_application_reports
 from intibak_api.retention.anonymize import schedule_retention
 
 _NOT_FOUND = HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not found")
 EDITABLE = frozenset({"draft"})
+IN_FLIGHT = frozenset({"queued", "processing"})
 PENDING_REVIEW = frozenset({"submitted", "in_review", "awaiting_commission"})
+UNDOABLE = PENDING_REVIEW | IN_FLIGHT
 LOCKED = frozenset({"decided"})
 
 
@@ -159,6 +164,8 @@ def _decision_out(row: Decision) -> DecisionOut:
 def _next_step(application: Application) -> str:
     if application.status == "draft":
         return "Taslağı tamamlayıp gönderin. Açık rıza gerekmez."
+    if application.status in IN_FLIGHT:
+        return "Başvuru sıraya alındı. Ön inceleme önerisi hazırlanıyor; karar kilitlenmez."
     if application.status in PENDING_REVIEW:
         return "Ön inceleme komisyonda. Yapay zeka önerisi karar değildir."
     if application.status == "decided":
@@ -299,6 +306,16 @@ def submit_application(
         return application
     if application.status != "draft":
         raise HTTPException(status.HTTP_409_CONFLICT, detail="already_submitted")
+    start = _now().replace(hour=0, minute=0, second=0, microsecond=0)
+    submitted_today = db.scalar(
+        select(func.count())
+        .select_from(Application)
+        .where(Application.user_id == user.id)
+        .where(Application.submitted_at >= start)
+        .where(Application.deleted_at.is_(None))
+    )
+    if int(submitted_today or 0) >= settings.quota_max_submits_per_user_day:
+        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, detail="submit_quota_exceeded")
     payload = _case_payload(application)
     try:
         assert_default_flow(
@@ -306,7 +323,60 @@ def submit_application(
         )
     except OutOfDefaultFlowError as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)) from exc
-    recommendation = recommend(payload, settings=settings)
+    missing = missing_turkish(payload)
+    flags = list(application.review_flags or [])
+    if missing:
+        flags = sorted(set([*flags, "eksik_evrak", "elle_kontrol"]))
+    application.draft_payload = payload
+    application.review_flags = flags
+    application.missing_docs = missing
+    application.status = "queued"
+    application.submitted_at = _now()
+    application.submit_key = idempotency_key
+    application.decided_at = None
+    application.recommendation_payload = None
+    notify(
+        db,
+        user_id=user.id,
+        title="Başvurunuz sıraya alındı",
+        body="Ön inceleme kuyrukta. Nihai karar komisyonundur.",
+        kind="submitted",
+        application_id=application.id,
+    )
+    if missing:
+        notify(
+            db,
+            user_id=user.id,
+            title="Eksik evrak / elle kontrol",
+            body="Onaylı Türkçe içerik yok. Başvuru durmadı; ön inceleme komisyona iletildi.",
+            kind="missing_docs",
+            application_id=application.id,
+        )
+    append_audit_log(
+        db,
+        action="application.queued",
+        resource_type="application",
+        resource_id=str(application.id),
+        actor_user_id=user.id,
+        details={"missing_docs": missing},
+    )
+    db.commit()
+    db.refresh(application)
+    return application
+
+
+def finish_recommendation(
+    db: Session,
+    application: Application,
+    settings: Settings,
+    *,
+    llm: LLMProvider | None = None,
+) -> Application:
+    payload = _case_payload(application)
+    provider: LLMProvider = llm or MockLLMProvider()
+    if daily_limit_reached(db, settings):
+        provider = MockLLMProvider()
+    recommendation = recommend(payload, settings=settings, llm=provider)
     dumped = recommendation.model_dump()
     if dumped.get("final_decision") is not None or dumped.get("kind") != "oneri":
         raise HTTPException(
@@ -322,27 +392,25 @@ def submit_application(
     application.review_flags = flags
     application.missing_docs = missing
     application.status = "awaiting_commission"
-    application.submitted_at = _now()
-    application.submit_key = idempotency_key
     application.decided_at = None
     _replace_matches(db, application, dumped)
+    record_usage(
+        db,
+        application_id=application.id,
+        kind="llm",
+        units=estimate_tokens(str(payload)),
+        unit_name="token_est",
+        provider=getattr(provider, "name", "mock"),
+        settings=settings,
+    )
     notify(
         db,
-        user_id=user.id,
-        title="Başvurunuz alındı",
-        body="Ön inceleme önerisi hazır. Nihai karar komisyonundur.",
-        kind="submitted",
+        user_id=application.user_id,
+        title="Ön inceleme önerisi hazır",
+        body="AI önerisi hazır. Nihai karar komisyonundur.",
+        kind="recommendation_ready",
         application_id=application.id,
     )
-    if missing:
-        notify(
-            db,
-            user_id=user.id,
-            title="Eksik evrak / elle kontrol",
-            body="Onaylı Türkçe içerik yok. Başvuru durmadı; ön inceleme komisyona iletildi.",
-            kind="missing_docs",
-            application_id=application.id,
-        )
     notify_reviewers(
         db,
         application.id,
@@ -354,7 +422,7 @@ def submit_application(
         action="application.submitted",
         resource_type="application",
         resource_id=str(application.id),
-        actor_user_id=user.id,
+        actor_user_id=application.user_id,
         details={"missing_docs": missing, "kind": "oneri"},
     )
     db.commit()
@@ -398,7 +466,7 @@ def undo_submit(db: Session, principal: Principal, application: Application) -> 
     user = resolve_user(db, principal)
     if application.user_id != user.id:
         raise _NOT_FOUND
-    if application.status not in PENDING_REVIEW:
+    if application.status not in UNDOABLE:
         raise HTTPException(status.HTTP_409_CONFLICT, detail="cannot_undo")
     live_decisions = [
         row for row in application.decisions if row.deleted_at is None and row.undone_at is None

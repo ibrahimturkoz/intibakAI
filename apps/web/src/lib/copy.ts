@@ -9,6 +9,8 @@ export const TYPE_LABELS: Record<string, string> = {
 export const STATUS_LABELS: Record<string, string> = {
   draft: "Taslak",
   submitted: "Gönderildi",
+  queued: "Sıraya alındı",
+  processing: "Ön inceleme hazırlanıyor",
   in_review: "Komisyon inceliyor",
   awaiting_commission: "Komisyon kararı bekleniyor",
   decided: "Komisyon işlemi kaydedildi",

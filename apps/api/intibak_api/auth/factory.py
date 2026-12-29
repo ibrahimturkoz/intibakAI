@@ -8,7 +8,7 @@ from intibak_api.config import Settings
 
 def create_auth_provider(settings: Settings, service: AuthService | None = None) -> AuthProvider:
     if settings.auth_mode == "mock":
-        return MockAuthProvider()
+        return MockAuthProvider(settings)
     if settings.auth_mode == "local":
         if service is None:
             raise ValueError("AUTH_MODE=local requires an AuthService")

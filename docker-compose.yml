@@ -63,6 +63,7 @@ services:
       retries: 10
     networks:
       - intibak
+      - backend
 
   # Official minio/minio images were withdrawn in 2026; pgsty/silo is a maintained MinIO-compatible fork.
   minio:
@@ -130,6 +131,8 @@ services:
       REPORT_SIGNING_KEY: ${REPORT_SIGNING_KEY:-}
       REPORT_COPY_RETENTION_DAYS: ${REPORT_COPY_RETENTION_DAYS:-}
       WEB_BASE_URL: ${WEB_BASE_URL:-http://localhost:3000}
+      JOB_BACKEND: ${JOB_BACKEND:-arq}
+      RATE_LIMIT_BACKEND: ${RATE_LIMIT_BACKEND:-redis}
     depends_on:
       postgres:
         condition: service_healthy
@@ -147,7 +150,7 @@ services:
           "CMD",
           "python",
           "-c",
-          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready')",
         ]
       interval: 10s
       timeout: 5s
@@ -174,6 +177,8 @@ services:
       CLAMAV_HOST: clamav
       LLM_PROVIDER: ${LLM_PROVIDER:-mock}
       LLM_MODEL: ${LLM_MODEL:-mock-local}
+      JOB_BACKEND: arq
+      QDRANT_URL: http://qdrant:6333
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       REPORT_SIGNING_KEY: ${REPORT_SIGNING_KEY:-}
       REPORT_COPY_RETENTION_DAYS: ${REPORT_COPY_RETENTION_DAYS:-}

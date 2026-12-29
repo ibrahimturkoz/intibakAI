@@ -26,6 +26,12 @@ type RecommendationItem = {
   flags: string[];
 };
 
+type SubmitAccepted = {
+  job_id: string;
+  application_id: string;
+  status: string;
+};
+
 type Detail = {
   id: string;
   application_type: string;
@@ -63,6 +69,7 @@ export function StudentWizard({ applicationId }: { applicationId: string }) {
   const [saved, setSaved] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [idempotency] = useState(() => crypto.randomUUID());
+  const [jobNote, setJobNote] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     const data = await api<Detail>(`/applications/${applicationId}`);
@@ -161,17 +168,47 @@ export function StudentWizard({ applicationId }: { applicationId: string }) {
   async function submit() {
     if (busy) return;
     setBusy(true);
+    setError(null);
     try {
-      const next = await api<Detail>(`/applications/${applicationId}/submit`, {
+      const accepted = await api<SubmitAccepted>(`/applications/${applicationId}/submit`, {
         method: "POST",
         body: JSON.stringify({ idempotency_key: idempotency }),
       });
-      setDetail(next);
+      setJobNote(`Sıraya alındı (${accepted.job_id}). İlerleme izleniyor.`);
+      await watchProgress();
     } catch (err) {
       setError(errorMessage(err).text);
     } finally {
       setBusy(false);
     }
+  }
+
+  async function watchProgress() {
+    await new Promise<void>((resolve, reject) => {
+      const source = new EventSource(apiPath(`/applications/${applicationId}/events`));
+      const finish = () => {
+        source.close();
+        resolve();
+      };
+      source.addEventListener("progress", (event) => {
+        const payload = JSON.parse((event as MessageEvent<string>).data) as Detail;
+        setDetail(payload);
+      });
+      source.addEventListener("done", (event) => {
+        const payload = JSON.parse((event as MessageEvent<string>).data) as Detail;
+        setDetail(payload);
+        setJobNote(null);
+        finish();
+      });
+      source.addEventListener("timeout", () => {
+        void load().then(finish).catch(reject);
+      });
+      source.addEventListener("error", () => {
+        void load()
+          .then(finish)
+          .catch(() => reject(new Error("progress")));
+      });
+    });
   }
 
   async function undo() {
@@ -204,6 +241,11 @@ export function StudentWizard({ applicationId }: { applicationId: string }) {
       {saved ? (
         <p className="text-sm" role="status">
           {saved}
+        </p>
+      ) : null}
+      {jobNote ? (
+        <p className="text-sm" role="status">
+          {jobNote}
         </p>
       ) : null}
       {detail.missing_docs ? (
@@ -361,7 +403,17 @@ export function StudentWizard({ applicationId }: { applicationId: string }) {
                 </ul>
               </>
             ) : (
-              <StatePanel kind="empty" title="Öneri henüz yok" />
+              <StatePanel
+                kind={
+                  detail.status === "queued" || detail.status === "processing" ? "loading" : "empty"
+                }
+                title={
+                  detail.status === "queued" || detail.status === "processing"
+                    ? "Öneri hazırlanıyor"
+                    : "Öneri henüz yok"
+                }
+                detail="Başvuru kaydı duruyor. Yapay zeka önerisi karar değildir."
+              />
             )}
             {detail.status !== "decided" ? (
               <Button type="button" variant="outline" disabled={busy} onClick={() => void undo()}>

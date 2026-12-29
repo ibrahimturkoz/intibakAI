@@ -72,6 +72,7 @@ class DocumentOut(BaseModel):
     readability_level: ReadabilityLevel | None
     needs_review: bool
     error_code: str | None
+    job_id: str | None = None
 
     @classmethod
     def of(cls, document: Document) -> "DocumentOut":
@@ -90,4 +91,5 @@ class DocumentOut(BaseModel):
             readability_level=readability_level(score),
             needs_review=document.needs_review,
             error_code=document.error_code,
+            job_id=f"process_document:{document.id}",
         )

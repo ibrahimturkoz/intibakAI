@@ -156,6 +156,7 @@ class Document(TimestampMixin, RetentionMixin, Base):
     __table_args__ = (
         Index("ix_documents_application_id", "application_id"),
         Index("ix_documents_content_sha256", "content_sha256"),
+        Index("ix_documents_status", "status"),
     )
 
     id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
@@ -363,3 +364,22 @@ class Feedback(TimestampMixin, Base):
     user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"), nullable=False)
     page: Mapped[str] = mapped_column(String(160), nullable=False, default="/")
     message: Mapped[str] = mapped_column(String(2000), nullable=False)
+
+
+class UsageCost(TimestampMixin, Base):
+    """Per-application OCR/LLM usage. estimated_usd is 0 until unit prices are configured."""
+
+    __tablename__ = "usage_costs"
+    __table_args__ = (
+        Index("ix_usage_costs_application_id", "application_id"),
+        Index("ix_usage_costs_created_at", "created_at"),
+        CheckConstraint("kind IN ('ocr', 'llm')", name="ck_usage_costs_kind"),
+    )
+
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
+    application_id: Mapped[UUID] = mapped_column(ForeignKey("applications.id"), nullable=False)
+    kind: Mapped[str] = mapped_column(String(16), nullable=False)
+    units: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    unit_name: Mapped[str] = mapped_column(String(32), nullable=False)
+    estimated_usd: Mapped[float] = mapped_column(Numeric(12, 6), nullable=False, default=0)
+    provider: Mapped[str] = mapped_column(String(32), nullable=False, default="mock")

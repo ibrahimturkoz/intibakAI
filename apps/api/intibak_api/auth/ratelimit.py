@@ -124,5 +124,5 @@ def create_rate_limiter(settings: Settings) -> RateLimiter:
         return InMemoryRateLimiter()
     return RedisRateLimiter(
         redis.Redis.from_url(settings.redis_url),
-        max_window_seconds=settings.login_window_seconds,
+        max_window_seconds=max(settings.login_window_seconds, settings.api_rate_window_seconds),
     )
