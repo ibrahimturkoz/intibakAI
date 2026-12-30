@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "IntibakAI API: LLM provider, mock auth, retention, database"
 requires-python = ">=3.12"
 dependencies = [
-    "fastapi==0.168.4",
+    "fastapi==0.168.5",
     "uvicorn==0.58.0",
     "pydantic==2.14.4",
     "pydantic-settings==2.16.4",
