@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { AiDisclaimer } from "@/components/ai-disclaimer";
 import { StatePanel } from "@/components/state-panel";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { api, downloadFile, errorMessage } from "@/lib/api";
 
 type ReportRow = {
@@ -87,13 +87,13 @@ export function ReportPanel({
     <Card>
       <CardHeader>
         <CardTitle>Karar destek raporu</CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-3">
-        <AiDisclaimer />
-        <p className="text-sm">
+        <CardDescription>
           Raporda AI önerisi ile komisyon kararı ayrı sütunlarda durur. Öneri karar gibi yazılmaz.
           Örnekler sentetiktir.
-        </p>
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <AiDisclaimer />
         {!decided ? (
           <StatePanel
             kind="empty"
@@ -115,7 +115,7 @@ export function ReportPanel({
           />
         ) : null}
         {report ? (
-          <div className="space-y-2">
+          <div className="space-y-3 rounded-lg border border-border bg-muted/30 p-3">
             <p className="text-sm">
               Sürüm {report.version} · durum {STATUS_LABEL[report.status] ?? report.status}
               {report.content_sha256 ? ` · hash ${report.content_sha256.slice(0, 12)}…` : ""}
@@ -142,7 +142,7 @@ export function ReportPanel({
             ) : null}
             <p className="text-sm">
               Doğrulama:{" "}
-              <a className="underline" href={`/dogrula/${report.id}`}>
+              <a className="font-medium text-primary underline" href={`/dogrula/${report.id}`}>
                 rapor kimliği ve hash
               </a>
             </p>

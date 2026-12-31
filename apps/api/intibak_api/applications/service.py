@@ -178,6 +178,33 @@ def _next_step(application: Application) -> str:
     return "Durumu komisyon inceler."
 
 
+_PENDING_COMMISSION = "komisyon karari bekleniyor"
+_REVIEWING_COMMISSION = "komisyon inceliyor"
+_RECORDED_COMMISSION = "komisyon islemi kaydedildi"
+
+
+def _commission_status_of(application: Application) -> str:
+    if application.status == "decided":
+        return _RECORDED_COMMISSION
+    if application.status == "in_review":
+        return _REVIEWING_COMMISSION
+    return _PENDING_COMMISSION
+
+
+def _live_recommendation(
+    payload: dict[str, Any] | None, commission_status: str
+) -> dict[str, Any] | None:
+    """Keep the stored AI snapshot; expose the current commission status on read."""
+    if payload is None:
+        return None
+    live = dict(payload)
+    live["commission_status"] = commission_status
+    summary = str(live.get("summary") or "")
+    if commission_status != _PENDING_COMMISSION and _PENDING_COMMISSION in summary:
+        live["summary"] = summary.replace(_PENDING_COMMISSION, commission_status)
+    return live
+
+
 def detail_of(application: Application) -> ApplicationDetail:
     documents = [
         DocumentOut.of(document)
@@ -189,14 +216,11 @@ def detail_of(application: Application) -> ApplicationDetail:
         for row in sorted(application.decisions, key=lambda item: item.created_at)
         if row.deleted_at is None
     ]
-    recommendation = application.recommendation_payload
-    commission_status = "komisyon karari bekleniyor"
-    if application.status == "decided":
-        commission_status = "komisyon islemi kaydedildi"
+    commission_status = _commission_status_of(application)
     return ApplicationDetail(
         **summary_of(application).model_dump(),
         draft_payload=application.draft_payload or {},
-        recommendation=recommendation,
+        recommendation=_live_recommendation(application.recommendation_payload, commission_status),
         review_flags=list(application.review_flags or []),
         documents=documents,
         decisions=decisions,

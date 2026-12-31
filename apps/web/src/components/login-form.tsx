@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { api, errorMessage } from "@/lib/api";
 
 type AuthConfig = {
@@ -117,107 +117,109 @@ export function LoginForm() {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Giriş</CardTitle>
-        <CardDescription>
+    <div className="space-y-6">
+      <div className="space-y-1">
+        <h1 className="page-title">Giriş</h1>
+        <p className="page-lead">
           Pilot için kurumsal e-posta ve MFA kullanılır. Kurum SSO, Bilgi İşlem bilgisi gelince
           açılır.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        {config ? (
-          <p className="text-sm text-muted-foreground">{config.note}</p>
-        ) : (
-          <p>Yükleniyor…</p>
-        )}
-        {config?.auth_mode === "sso" ? (
-          <p role="status">SSO henüz yapılandırılmadı. BT birimi OIDC bilgisi bekleniyor.</p>
-        ) : null}
-        {config?.auth_mode === "mock" ? (
-          <div className="flex flex-col gap-2">
-            <p className="text-sm">Geliştirme girişi (sentetik hesaplar):</p>
-            {DEMO_ROLES.map((item) => (
-              <Button
-                key={item.role}
-                type="button"
-                variant="outline"
-                disabled={busy}
-                onClick={() => void mockLogin(item.role)}
-              >
-                {item.label} olarak gir
-              </Button>
-            ))}
-          </div>
-        ) : null}
-        {config?.auth_mode === "local" && !challenge ? (
-          <form className="space-y-3" onSubmit={(event) => void localLogin(event)}>
-            <div>
-              <label className="text-sm font-medium" htmlFor="email">
-                Kurumsal e-posta
-              </label>
-              <input
-                id="email"
-                className="mt-1 w-full rounded-lg border border-input bg-background p-2"
-                type="email"
-                autoComplete="username"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                required
-              />
-            </div>
-            <div>
-              <label className="text-sm font-medium" htmlFor="password">
-                Parola
-              </label>
-              <input
-                id="password"
-                className="mt-1 w-full rounded-lg border border-input bg-background p-2"
-                type="password"
-                autoComplete="current-password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                required
-              />
-            </div>
-            <Button type="submit" disabled={busy}>
-              {busy ? "Giriş yapılıyor…" : "Giriş yap"}
-            </Button>
-          </form>
-        ) : null}
-        {challenge ? (
-          <form className="space-y-3" onSubmit={(event) => void verifyMfa(event)}>
-            {setupUri ? (
-              <p className="break-all text-sm">
-                Doğrulayıcı uygulamasına ekleyin: <span>{setupUri}</span>
-              </p>
-            ) : null}
-            <label className="text-sm font-medium" htmlFor="totp">
-              MFA kodu
-            </label>
-            <input
-              id="totp"
-              className="mt-1 w-full rounded-lg border border-input bg-background p-2"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              value={code}
-              onChange={(event) => setCode(event.target.value)}
-              required
-            />
-            <Button type="submit" disabled={busy}>
-              Doğrula
-            </Button>
-          </form>
-        ) : null}
-        {error ? (
-          <p role="alert" className="text-sm text-destructive">
-            {error}
-          </p>
-        ) : null}
-        <p className="text-xs text-muted-foreground">
-          Oturum çerezi tarayıcı betikleri tarafından okunamaz.
         </p>
-      </CardContent>
-    </Card>
+      </div>
+      <Card>
+        <CardContent className="space-y-4">
+          {config ? (
+            <p className="text-sm text-muted-foreground">{config.note}</p>
+          ) : (
+            <p>Yükleniyor…</p>
+          )}
+          {config?.auth_mode === "sso" ? (
+            <p role="status">SSO henüz yapılandırılmadı. BT birimi OIDC bilgisi bekleniyor.</p>
+          ) : null}
+          {config?.auth_mode === "mock" ? (
+            <div className="flex flex-col gap-2">
+              <p className="text-sm">Geliştirme girişi (sentetik hesaplar):</p>
+              {DEMO_ROLES.map((item) => (
+                <Button
+                  key={item.role}
+                  type="button"
+                  variant="outline"
+                  disabled={busy}
+                  onClick={() => void mockLogin(item.role)}
+                >
+                  {item.label} olarak gir
+                </Button>
+              ))}
+            </div>
+          ) : null}
+          {config?.auth_mode === "local" && !challenge ? (
+            <form className="space-y-3" onSubmit={(event) => void localLogin(event)}>
+              <div>
+                <label className="text-sm font-medium" htmlFor="email">
+                  Kurumsal e-posta
+                </label>
+                <input
+                  id="email"
+                  className="mt-1 w-full rounded-lg border border-input bg-background p-2"
+                  type="email"
+                  autoComplete="username"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  required
+                />
+              </div>
+              <div>
+                <label className="text-sm font-medium" htmlFor="password">
+                  Parola
+                </label>
+                <input
+                  id="password"
+                  className="mt-1 w-full rounded-lg border border-input bg-background p-2"
+                  type="password"
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  required
+                />
+              </div>
+              <Button type="submit" disabled={busy}>
+                {busy ? "Giriş yapılıyor…" : "Giriş yap"}
+              </Button>
+            </form>
+          ) : null}
+          {challenge ? (
+            <form className="space-y-3" onSubmit={(event) => void verifyMfa(event)}>
+              {setupUri ? (
+                <p className="break-all text-sm">
+                  Doğrulayıcı uygulamasına ekleyin: <span>{setupUri}</span>
+                </p>
+              ) : null}
+              <label className="text-sm font-medium" htmlFor="totp">
+                MFA kodu
+              </label>
+              <input
+                id="totp"
+                className="mt-1 w-full rounded-lg border border-input bg-background p-2"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                value={code}
+                onChange={(event) => setCode(event.target.value)}
+                required
+              />
+              <Button type="submit" disabled={busy}>
+                Doğrula
+              </Button>
+            </form>
+          ) : null}
+          {error ? (
+            <p role="alert" className="text-sm text-destructive">
+              {error}
+            </p>
+          ) : null}
+          <p className="text-xs text-muted-foreground">
+            Oturum çerezi tarayıcı betikleri tarafından okunamaz.
+          </p>
+        </CardContent>
+      </Card>
+    </div>
   );
 }

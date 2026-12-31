@@ -277,7 +277,7 @@ describe("student flow", () => {
     act(() => FakeEventSource.last.emit("progress", detail));
     act(() => FakeEventSource.last.emit("done", detail));
     expect(await screen.findByText("Durum takibi")).toBeTruthy();
-    expect(screen.getByText(/Komisyona bırak/)).toBeTruthy();
+    expect(screen.getAllByText(/Komisyona bırak/).length).toBeGreaterThan(0);
 
     click("Gönderimi geri al");
     expect(await screen.findByText("1. Tür")).toBeTruthy();

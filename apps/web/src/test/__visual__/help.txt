@@ -2,30 +2,30 @@ div
   div .space-y-4
     h1 .font-semibold.text-xl
       "Yardım ve SSS"
-    div .*:[img:first-child]:rounded-t-xl.*:[img:last-child]:rounded-b-xl.[--card-spacing:--spacing(4)].bg-card.data-[size=sm]:[--card-spacing:--spacing(3)].data-[size=sm]:has-data-[slot=card-footer]:pb-0.flex.flex-col.gap-(--card-spacing).group/card.has-[>img:first-child]:pt-0.has-data-[slot=card-footer]:pb-0.overflow-hidden.py-(--card-spacing).ring-1.ring-foreground/10.rounded-xl.text-card-foreground.text-sm
-      div .@container/card-header.[.border-b]:pb-(--card-spacing).auto-rows-min.gap-1.grid.group/card-header.has-data-[slot=card-action]:grid-cols-[1fr_auto].has-data-[slot=card-description]:grid-rows-[auto_auto].items-start.px-(--card-spacing).rounded-t-xl
-        div .font-heading.font-medium.group-data-[size=sm]/card:text-sm.leading-snug.text-base
+    div .*:[img:first-child]:rounded-t-lg.*:[img:last-child]:rounded-b-lg.[--card-spacing:--spacing(4)].bg-card.border.border-border.data-[size=sm]:[--card-spacing:--spacing(3)].data-[size=sm]:has-data-[slot=card-footer]:pb-0.flex.flex-col.gap-(--card-spacing).group/card.has-[>img:first-child]:pt-0.has-data-[slot=card-footer]:pb-0.overflow-hidden.py-(--card-spacing).rounded-lg.shadow-card.text-card-foreground.text-sm
+      div .@container/card-header.[.border-b]:pb-(--card-spacing).auto-rows-min.gap-1.grid.group/card-header.has-data-[slot=card-action]:grid-cols-[1fr_auto].has-data-[slot=card-description]:grid-rows-[auto_auto].items-start.px-(--card-spacing).rounded-t-lg
+        div .font-heading.font-semibold.group-data-[size=sm]/card:text-sm.leading-snug.text-base
           "Yapay zeka muafiyet kararı verir mi?"
       div .px-(--card-spacing)
         p .text-sm
           "Hayır. Sistem yalnızca öneri üretir. Nihai karar komisyonundur."
-    div .*:[img:first-child]:rounded-t-xl.*:[img:last-child]:rounded-b-xl.[--card-spacing:--spacing(4)].bg-card.data-[size=sm]:[--card-spacing:--spacing(3)].data-[size=sm]:has-data-[slot=card-footer]:pb-0.flex.flex-col.gap-(--card-spacing).group/card.has-[>img:first-child]:pt-0.has-data-[slot=card-footer]:pb-0.overflow-hidden.py-(--card-spacing).ring-1.ring-foreground/10.rounded-xl.text-card-foreground.text-sm
-      div .@container/card-header.[.border-b]:pb-(--card-spacing).auto-rows-min.gap-1.grid.group/card-header.has-data-[slot=card-action]:grid-cols-[1fr_auto].has-data-[slot=card-description]:grid-rows-[auto_auto].items-start.px-(--card-spacing).rounded-t-xl
-        div .font-heading.font-medium.group-data-[size=sm]/card:text-sm.leading-snug.text-base
+    div .*:[img:first-child]:rounded-t-lg.*:[img:last-child]:rounded-b-lg.[--card-spacing:--spacing(4)].bg-card.border.border-border.data-[size=sm]:[--card-spacing:--spacing(3)].data-[size=sm]:has-data-[slot=card-footer]:pb-0.flex.flex-col.gap-(--card-spacing).group/card.has-[>img:first-child]:pt-0.has-data-[slot=card-footer]:pb-0.overflow-hidden.py-(--card-spacing).rounded-lg.shadow-card.text-card-foreground.text-sm
+      div .@container/card-header.[.border-b]:pb-(--card-spacing).auto-rows-min.gap-1.grid.group/card-header.has-data-[slot=card-action]:grid-cols-[1fr_auto].has-data-[slot=card-description]:grid-rows-[auto_auto].items-start.px-(--card-spacing).rounded-t-lg
+        div .font-heading.font-semibold.group-data-[size=sm]/card:text-sm.leading-snug.text-base
           "Başvuru için açık rıza gerekli mi?"
       div .px-(--card-spacing)
         p .text-sm
           "Hayır. İşleme dayanağı kanun, hukuki yükümlülük ve öğrencinin hakkıdır. Açık rıza yalnız isteğe bağlı ölçüm ve bildirim içindir."
-    div .*:[img:first-child]:rounded-t-xl.*:[img:last-child]:rounded-b-xl.[--card-spacing:--spacing(4)].bg-card.data-[size=sm]:[--card-spacing:--spacing(3)].data-[size=sm]:has-data-[slot=card-footer]:pb-0.flex.flex-col.gap-(--card-spacing).group/card.has-[>img:first-child]:pt-0.has-data-[slot=card-footer]:pb-0.overflow-hidden.py-(--card-spacing).ring-1.ring-foreground/10.rounded-xl.text-card-foreground.text-sm
-      div .@container/card-header.[.border-b]:pb-(--card-spacing).auto-rows-min.gap-1.grid.group/card-header.has-data-[slot=card-action]:grid-cols-[1fr_auto].has-data-[slot=card-description]:grid-rows-[auto_auto].items-start.px-(--card-spacing).rounded-t-xl
-        div .font-heading.font-medium.group-data-[size=sm]/card:text-sm.leading-snug.text-base
+    div .*:[img:first-child]:rounded-t-lg.*:[img:last-child]:rounded-b-lg.[--card-spacing:--spacing(4)].bg-card.border.border-border.data-[size=sm]:[--card-spacing:--spacing(3)].data-[size=sm]:has-data-[slot=card-footer]:pb-0.flex.flex-col.gap-(--card-spacing).group/card.has-[>img:first-child]:pt-0.has-data-[slot=card-footer]:pb-0.overflow-hidden.py-(--card-spacing).rounded-lg.shadow-card.text-card-foreground.text-sm
+      div .@container/card-header.[.border-b]:pb-(--card-spacing).auto-rows-min.gap-1.grid.group/card-header.has-data-[slot=card-action]:grid-cols-[1fr_auto].has-data-[slot=card-description]:grid-rows-[auto_auto].items-start.px-(--card-spacing).rounded-t-lg
+        div .font-heading.font-semibold.group-data-[size=sm]/card:text-sm.leading-snug.text-base
           "Yabancı dildeki izlencede Türkçe onay yoksa ne olur?"
       div .px-(--card-spacing)
         p .text-sm
           "Eksik evrak / elle kontrol uyarısı çıkar. Başvuru durmaz; ön inceleme komisyona gider."
-    div .*:[img:first-child]:rounded-t-xl.*:[img:last-child]:rounded-b-xl.[--card-spacing:--spacing(4)].bg-card.data-[size=sm]:[--card-spacing:--spacing(3)].data-[size=sm]:has-data-[slot=card-footer]:pb-0.flex.flex-col.gap-(--card-spacing).group/card.has-[>img:first-child]:pt-0.has-data-[slot=card-footer]:pb-0.overflow-hidden.py-(--card-spacing).ring-1.ring-foreground/10.rounded-xl.text-card-foreground.text-sm
-      div .@container/card-header.[.border-b]:pb-(--card-spacing).auto-rows-min.gap-1.grid.group/card-header.has-data-[slot=card-action]:grid-cols-[1fr_auto].has-data-[slot=card-description]:grid-rows-[auto_auto].items-start.px-(--card-spacing).rounded-t-xl
-        div .font-heading.font-medium.group-data-[size=sm]/card:text-sm.leading-snug.text-base
+    div .*:[img:first-child]:rounded-t-lg.*:[img:last-child]:rounded-b-lg.[--card-spacing:--spacing(4)].bg-card.border.border-border.data-[size=sm]:[--card-spacing:--spacing(3)].data-[size=sm]:has-data-[slot=card-footer]:pb-0.flex.flex-col.gap-(--card-spacing).group/card.has-[>img:first-child]:pt-0.has-data-[slot=card-footer]:pb-0.overflow-hidden.py-(--card-spacing).rounded-lg.shadow-card.text-card-foreground.text-sm
+      div .@container/card-header.[.border-b]:pb-(--card-spacing).auto-rows-min.gap-1.grid.group/card-header.has-data-[slot=card-action]:grid-cols-[1fr_auto].has-data-[slot=card-description]:grid-rows-[auto_auto].items-start.px-(--card-spacing).rounded-t-lg
+        div .font-heading.font-semibold.group-data-[size=sm]/card:text-sm.leading-snug.text-base
           "Lisansüstü başvuru açılır mı?"
       div .px-(--card-spacing)
         p .text-sm

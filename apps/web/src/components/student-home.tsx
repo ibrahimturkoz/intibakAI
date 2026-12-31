@@ -4,8 +4,9 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AiDisclaimer } from "@/components/ai-disclaimer";
 import { StatePanel } from "@/components/state-panel";
+import { Badge, statusTone } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { api, errorMessage } from "@/lib/api";
 import { statusLabel, typeLabel } from "@/lib/copy";
 
@@ -46,10 +47,13 @@ export function StudentHome() {
   if (!rows) return <StatePanel kind="loading" title="Başvurular yükleniyor" />;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <AiDisclaimer />
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-xl font-semibold">Başvurularım</h1>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="space-y-1">
+          <h1 className="page-title">Başvurularım</h1>
+          <p className="page-lead">Başvurularınızın durumunu buradan izleyin.</p>
+        </div>
         <Button type="button" disabled={busy} onClick={() => void createDraft()}>
           Yeni başvuru
         </Button>
@@ -66,13 +70,17 @@ export function StudentHome() {
             <li key={row.id}>
               <Card>
                 <CardHeader>
-                  <CardTitle>
-                    {typeLabel(row.application_type)} · {statusLabel(row.status)}
-                  </CardTitle>
+                  <CardTitle>{typeLabel(row.application_type)}</CardTitle>
+                  <CardAction>
+                    <Badge tone={statusTone(row.status)}>{statusLabel(row.status)}</Badge>
+                  </CardAction>
                 </CardHeader>
-                <CardContent className="space-y-2">
+                <CardContent className="space-y-3">
                   {row.missing_docs ? (
-                    <p className="text-sm">
+                    <p
+                      role="status"
+                      className="rounded-lg border border-warning/20 bg-warning-muted px-3 py-2 text-sm text-warning"
+                    >
                       Eksik evrak / elle kontrol uyarısı var. Başvuru durmaz.
                     </p>
                   ) : null}

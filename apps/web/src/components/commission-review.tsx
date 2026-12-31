@@ -4,8 +4,19 @@ import { FormEvent, useCallback, useEffect, useState } from "react";
 import { AiDisclaimer } from "@/components/ai-disclaimer";
 import { ReportPanel } from "@/components/report-panel";
 import { StatePanel } from "@/components/state-panel";
+import { Badge, statusTone, type BadgeTone } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { api, errorMessage } from "@/lib/api";
 import { dispositionLabel, statusLabel, typeLabel } from "@/lib/copy";
 
@@ -64,6 +75,34 @@ const TABLE_LABEL: Record<string, string> = {
   pass_only: "Başarılı/geçer",
   none: "Dönüşüm yok",
 };
+
+const DISPOSITION_TONE: Record<string, BadgeTone> = {
+  muaf_onerisi: "success",
+  ret_onerisi: "danger",
+  komisyona_birak: "warning",
+};
+
+function dispositionTone(value: string): BadgeTone {
+  return DISPOSITION_TONE[value] ?? "neutral";
+}
+
+function Field({ label, value }: { label: string; value: string | number }) {
+  return (
+    <div>
+      <p className="text-caption text-muted-foreground">{label}</p>
+      <p className="text-sm font-medium">{value}</p>
+    </div>
+  );
+}
+
+function ScoreTile({ label, value }: { label: string; value: string | number }) {
+  return (
+    <div className="rounded-md border border-border bg-muted/40 px-3 py-2">
+      <p className="text-caption text-muted-foreground">{label}</p>
+      <p className="font-heading text-heading font-semibold tabular-nums">{value}</p>
+    </div>
+  );
+}
 
 export function CommissionReview({
   applicationId,
@@ -206,18 +245,26 @@ export function CommissionReview({
   const locked = detail.status === "decided";
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <AiDisclaimer />
-      <h1 className="text-xl font-semibold">Yan yana karşılaştırma</h1>
-      <p className="text-sm">
-        {typeLabel(detail.application_type)} · {statusLabel(detail.status)}
-      </p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="space-y-1">
+          <h1 className="page-title">Yan yana karşılaştırma</h1>
+          <p className="page-lead">{detail.recommendation.summary}</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge tone="info">{typeLabel(detail.application_type)}</Badge>
+          <Badge tone={statusTone(detail.status)}>{statusLabel(detail.status)}</Badge>
+        </div>
+      </div>
       {detail.missing_docs ? (
-        <p className="rounded-lg border p-3 text-sm">
+        <p
+          role="status"
+          className="rounded-lg border border-warning/20 bg-warning-muted p-3 text-sm text-warning"
+        >
           Eksik evrak / elle kontrol. Ön inceleme sonucu komisyondadır; başvuru durmamıştır.
         </p>
       ) : null}
-      <p className="text-sm">{detail.recommendation.summary}</p>
 
       {detail.recommendation.items.map((item) => {
         const leave = item.disposition === "komisyona_birak";
@@ -227,88 +274,133 @@ export function CommissionReview({
               <CardTitle>
                 {item.source_codes.join(" + ")} → {item.target_code}
               </CardTitle>
+              <CardDescription>
+                Kaynak ve hedef dersi, skoru ve not dönüşümünü birlikte inceleyin.
+              </CardDescription>
+              <CardAction>
+                <Badge tone={dispositionTone(item.disposition)}>
+                  {dispositionLabel(item.disposition)}
+                </Badge>
+              </CardAction>
             </CardHeader>
-            <CardContent className="space-y-3">
+            <CardContent className="space-y-4">
               {leave ? (
-                <p role="status" className="text-sm font-medium">
+                <p
+                  role="status"
+                  className="rounded-lg border border-warning/20 bg-warning-muted px-3 py-2 text-sm font-medium text-warning"
+                >
                   Komisyona bırak. Sistem önerisi görünür; karar kilitlenmez.
                 </p>
               ) : (
-                <p className="text-sm">{dispositionLabel(item.disposition)}</p>
+                <p className="text-sm text-muted-foreground">
+                  {dispositionLabel(item.disposition)}
+                </p>
               )}
               <div className="grid gap-3 md:grid-cols-2">
-                <section>
+                <section className="space-y-3 rounded-lg border border-border bg-muted/30 p-3">
                   <h2 className="text-sm font-medium">Kaynak ders</h2>
                   {item.source_codes.map((code) => (
-                    <p key={code} className="text-sm">
-                      {code} {sources[code]?.name} · AKTS {sources[code]?.ects ?? "—"} · ham not{" "}
-                      {sources[code]?.grade_raw ?? "—"}
-                    </p>
+                    <div key={code} className="grid gap-2 sm:grid-cols-2">
+                      <Field label="Kod" value={code} />
+                      <Field label="Ad" value={sources[code]?.name ?? "—"} />
+                      <Field label="AKTS" value={sources[code]?.ects ?? "—"} />
+                      <Field label="Ham not" value={sources[code]?.grade_raw ?? "—"} />
+                    </div>
                   ))}
                 </section>
-                <section>
+                <section className="space-y-3 rounded-lg border border-border bg-muted/30 p-3">
                   <h2 className="text-sm font-medium">Hedef ders</h2>
-                  <p className="text-sm">
-                    {item.target_code} {targets[item.target_code]?.name} · AKTS{" "}
-                    {targets[item.target_code]?.ects ?? "—"}
-                  </p>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    <Field label="Kod" value={item.target_code} />
+                    <Field label="Ad" value={targets[item.target_code]?.name ?? "—"} />
+                    <Field label="AKTS" value={targets[item.target_code]?.ects ?? "—"} />
+                  </div>
                 </section>
               </div>
-              <p className="text-sm">Gerekçe: {item.rationale}</p>
-              <p className="text-sm">
-                Skor: birleşik {item.signals.combined ?? "—"} · konu{" "}
-                {item.signals.weekly_topics ?? "—"} · kazanım{" "}
-                {item.signals.learning_outcomes ?? "—"}
-              </p>
-              <p className="text-sm">
-                Ham not {item.grade.raw ?? "—"} ·{" "}
-                {TABLE_LABEL[item.grade.table] ?? item.grade.table} · dönüşmüş{" "}
-                {item.grade.converted_letter ?? "—"} / {item.grade.converted_hundred ?? "—"}
-              </p>
-              <ul className="text-sm">
-                {item.sources.map((source) => (
-                  <li key={`${source.document_id}-${source.page}`}>
-                    Kaynak belge {source.document_id}, sayfa {source.page}
-                    {source.excerpt ? ` — ${source.excerpt}` : ""}
-                  </li>
-                ))}
-              </ul>
-              <label
-                className="block text-sm font-medium"
-                htmlFor={`rationale-${item.target_code}`}
-              >
-                Komisyon gerekçesi
-              </label>
-              <textarea
-                id={`rationale-${item.target_code}`}
-                className="min-h-20 w-full rounded-lg border border-input bg-background p-2 text-sm"
-                value={rationale}
-                onChange={(event) => setRationale(event.target.value)}
-              />
-              <div className="flex flex-wrap gap-2">
-                <Button
-                  type="button"
-                  disabled={busy || locked}
-                  onClick={() => void decide(item, "onay")}
+              <div className="rounded-lg border border-border bg-card px-3 py-2">
+                <p className="text-caption text-muted-foreground">Gerekçe</p>
+                <p className="text-sm">{item.rationale}</p>
+              </div>
+              <div className="space-y-2">
+                <h2 className="text-sm font-medium">Skor</h2>
+                <div className="grid gap-2 sm:grid-cols-3">
+                  <ScoreTile label="Birleşik" value={item.signals.combined ?? "—"} />
+                  <ScoreTile label="Konu" value={item.signals.weekly_topics ?? "—"} />
+                  <ScoreTile label="Kazanım" value={item.signals.learning_outcomes ?? "—"} />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <h2 className="text-sm font-medium">Not dönüşümü</h2>
+                <div className="grid gap-3 rounded-lg border border-border bg-muted/30 p-3 sm:grid-cols-2 lg:grid-cols-4">
+                  <Field label="Ham not" value={item.grade.raw ?? "—"} />
+                  <Field label="Tablo" value={TABLE_LABEL[item.grade.table] ?? item.grade.table} />
+                  <Field label="Dönüşmüş harf" value={item.grade.converted_letter ?? "—"} />
+                  <Field label="Dönüşmüş 100'lük" value={item.grade.converted_hundred ?? "—"} />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <h2 className="text-sm font-medium">Kaynak belge</h2>
+                {item.sources.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">Kaynak belge kaydı yok.</p>
+                ) : (
+                  <ul className="space-y-2">
+                    {item.sources.map((source) => (
+                      <li
+                        key={`${source.document_id}-${source.page}`}
+                        className="rounded-md border border-border bg-muted/40 px-3 py-2 text-sm"
+                      >
+                        <p className="font-medium">
+                          Kaynak belge {source.document_id}, sayfa {source.page}
+                        </p>
+                        {source.excerpt ? (
+                          <p className="mt-1 text-muted-foreground">{source.excerpt}</p>
+                        ) : null}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+              <div className="space-y-3 rounded-lg border border-border bg-muted/20 p-3">
+                <div className="space-y-2">
+                  <Label htmlFor={`rationale-${item.target_code}`}>Komisyon gerekçesi</Label>
+                  <Textarea
+                    id={`rationale-${item.target_code}`}
+                    value={rationale}
+                    onChange={(event) => setRationale(event.target.value)}
+                  />
+                </div>
+                <div
+                  role="group"
+                  aria-label="Komisyon kararı"
+                  className="flex flex-col gap-2 sm:flex-row sm:flex-wrap"
                 >
-                  Onay
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={busy || locked}
-                  onClick={() => void decide(item, "red")}
-                >
-                  Red
-                </Button>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  disabled={busy || locked}
-                  onClick={() => void decide(item, "degisiklik")}
-                >
-                  Değişiklik
-                </Button>
+                  <Button
+                    type="button"
+                    className="sm:min-w-28"
+                    disabled={busy || locked}
+                    onClick={() => void decide(item, "onay")}
+                  >
+                    Onay
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    className="sm:min-w-28"
+                    disabled={busy || locked}
+                    onClick={() => void decide(item, "red")}
+                  >
+                    Red
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="sm:min-w-28"
+                    disabled={busy || locked}
+                    onClick={() => void decide(item, "degisiklik")}
+                  >
+                    Değişiklik
+                  </Button>
+                </div>
               </div>
             </CardContent>
           </Card>
@@ -318,35 +410,37 @@ export function CommissionReview({
       <Card>
         <CardHeader>
           <CardTitle>Komisyon istisnaları</CardTitle>
+          <CardDescription>
+            İstisna, birleştirme ve çoklu hedef işlemleri gerekçesiz kaydedilemez.
+          </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-2">
-          <label className="text-sm font-medium" htmlFor="exception-rationale">
-            İstisna gerekçesi (zorunlu)
-          </label>
-          <textarea
-            id="exception-rationale"
-            className="min-h-20 w-full rounded-lg border border-input bg-background p-2 text-sm"
-            value={exceptionRationale}
-            onChange={(event) => setExceptionRationale(event.target.value)}
-          />
-          <label className="block text-sm font-medium" htmlFor="merge-sources">
-            Birleştirilecek kaynak kodları (en az 3, virgülle)
-          </label>
-          <input
-            id="merge-sources"
-            className="w-full rounded-lg border border-input bg-background p-2 text-sm"
-            value={mergeSources}
-            onChange={(event) => setMergeSources(event.target.value)}
-          />
-          <label className="block text-sm font-medium" htmlFor="extra-target">
-            Ek hedef ders kodu
-          </label>
-          <input
-            id="extra-target"
-            className="w-full rounded-lg border border-input bg-background p-2 text-sm"
-            value={extraTarget}
-            onChange={(event) => setExtraTarget(event.target.value)}
-          />
+        <CardContent className="space-y-3">
+          <div className="space-y-2">
+            <Label htmlFor="exception-rationale">İstisna gerekçesi (zorunlu)</Label>
+            <Textarea
+              id="exception-rationale"
+              value={exceptionRationale}
+              onChange={(event) => setExceptionRationale(event.target.value)}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="merge-sources">
+              Birleştirilecek kaynak kodları (en az 3, virgülle)
+            </Label>
+            <Input
+              id="merge-sources"
+              value={mergeSources}
+              onChange={(event) => setMergeSources(event.target.value)}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="extra-target">Ek hedef ders kodu</Label>
+            <Input
+              id="extra-target"
+              value={extraTarget}
+              onChange={(event) => setExtraTarget(event.target.value)}
+            />
+          </div>
           <div className="flex flex-wrap gap-2">
             <Button
               type="button"
@@ -380,23 +474,28 @@ export function CommissionReview({
         <CardHeader>
           <CardTitle>Kayıtlı komisyon işlemleri</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-2">
+        <CardContent className="space-y-3">
           {detail.decisions.filter((row) => !row.undone_at).length === 0 ? (
             <StatePanel kind="empty" title="Henüz komisyon işlemi yok" />
           ) : (
-            <ul className="text-sm">
+            <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border">
               {detail.decisions
                 .filter((row) => !row.undone_at)
                 .map((row) => (
-                  <li key={row.id}>
-                    {row.target_course_code}: {row.outcome}
-                    {row.exception_kind ? ` (${row.exception_kind})` : ""} — {row.rationale}
-                    {row.ai_suggested ? " · AI kaydı reddedilir" : ""}
+                  <li key={row.id} className="space-y-1 bg-card px-3 py-2.5 text-sm">
+                    <p className="font-medium">
+                      {row.target_course_code}: {row.outcome}
+                      {row.exception_kind ? ` (${row.exception_kind})` : ""}
+                    </p>
+                    <p className="text-muted-foreground">
+                      {row.rationale}
+                      {row.ai_suggested ? " · AI kaydı reddedilir" : ""}
+                    </p>
                   </li>
                 ))}
             </ul>
           )}
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Button
               type="button"
               variant="outline"
@@ -412,7 +511,9 @@ export function CommissionReview({
                 </Button>
               </form>
             ) : (
-              <p className="text-sm">İncelemeyi kapatmak komisyon başkanındadır.</p>
+              <p className="text-sm text-muted-foreground">
+                İncelemeyi kapatmak komisyon başkanındadır.
+              </p>
             )}
           </div>
           {detail.status === "decided" ? (

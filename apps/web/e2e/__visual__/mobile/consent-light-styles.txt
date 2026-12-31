@@ -7,6 +7,7 @@ a | flex | lab(2.75381 0 0) | rgba(0, 0, 0, 0) | rgba(0, 0, 0, 0) | 8px | 0px 10
 button | flex | lab(2.75381 0 0) | lab(100 0 0) | lab(90.952 -0.0000596046 0) | 8px | 0px 10px | 12.8px | 500
 button | flex | lab(2.75381 0 0) | lab(100 0 0) | lab(90.952 -0.0000596046 0) | 8px | 0px 10px | 12.8px | 500
 main | flex | lab(2.75381 0 0) | rgba(0, 0, 0, 0) | lab(90.952 -0.0000596046 0) | 0px | 16px | 16px | 400
+h1 | block | lab(2.75381 0 0) | rgba(0, 0, 0, 0) | lab(90.952 -0.0000596046 0) | 0px | 0px | 20px | 600
 div | flex | lab(2.75381 0 0) | lab(100 0 0) | lab(90.952 -0.0000596046 0) | 14px | 16px 0px | 14px | 400
 input | block | lab(2.75381 0 0) | rgba(0, 0, 0, 0) | lab(2.75381 0 0) | 0px | 0px | 14px | 400
 input | block | lab(2.75381 0 0) | rgba(0, 0, 0, 0) | lab(2.75381 0 0) | 0px | 0px | 14px | 400

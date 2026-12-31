@@ -96,11 +96,30 @@ def test_synthetic_student_to_commission_flow_keeps_ai_as_suggestion(tmp_path: P
     assert decision.status_code == 200
     assert decision.json()["ai_suggested"] is False
 
+    reviewing = client.get(f"/applications/{application_id}", headers=student_headers).json()
+    assert reviewing["status"] == "in_review"
+    assert reviewing["commission_status"] == "komisyon inceliyor"
+    assert reviewing["recommendation"]["commission_status"] == "komisyon inceliyor"
+    assert "komisyon karari bekleniyor" not in reviewing["recommendation"]["summary"]
+    assert reviewing["recommendation"]["final_decision"] is None
+
     finalized = client.post(
         f"/commission/applications/{application_id}/finalize", headers=chair_headers
     )
     assert finalized.status_code == 200
     assert finalized.json()["status"] == "decided"
+    assert finalized.json()["commission_status"] == "komisyon islemi kaydedildi"
+    assert finalized.json()["recommendation"]["commission_status"] == "komisyon islemi kaydedildi"
+    assert "komisyon karari bekleniyor" not in finalized.json()["recommendation"]["summary"]
+    assert "komisyon islemi kaydedildi" in finalized.json()["recommendation"]["summary"]
+
+    stored = client.get(f"/applications/{application_id}", headers=student_headers).json()
+    assert stored["recommendation"]["commission_status"] == "komisyon islemi kaydedildi"
+    assert "komisyon karari bekleniyor" not in stored["recommendation"]["summary"]
+    with factory() as db:
+        payload = db.get(Application, UUID(application_id))
+        assert payload is not None and payload.recommendation_payload is not None
+        assert payload.recommendation_payload["commission_status"] == "komisyon karari bekleniyor"
 
     notes = client.get("/notifications", headers=student_headers)
     assert notes.status_code == 200

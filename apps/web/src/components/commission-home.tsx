@@ -30,9 +30,12 @@ export function CommissionHome() {
   if (!rows) return <StatePanel kind="loading" title="Bekleyen başvurular yükleniyor" />;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <AiDisclaimer />
-      <h1 className="text-xl font-semibold">Bekleyen başvurular</h1>
+      <div className="space-y-1">
+        <h1 className="page-title">Bekleyen başvurular</h1>
+        <p className="page-lead">İnceleme bekleyen başvuruları buradan açın.</p>
+      </div>
       {rows.length === 0 ? (
         <StatePanel
           kind="empty"

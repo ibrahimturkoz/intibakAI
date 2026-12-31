@@ -17,6 +17,8 @@ docker compose -f docker-compose.demo.yml up --build
 
 Adres: `http://localhost:3000`. Port yalnızca yerel makineye açılır. API dış ağa çıkamayan iç ağdadır.
 
+Compose doğrulaması: 2026-12-31 - başarılı, notlar: WSL Ubuntu üzerinde Docker Engine + Compose v2 ile `docker compose -f docker-compose.demo.yml up --build` ayağa kalktı; `http://localhost:3000` yanıt verdi; `demo_smoke.py` ve `tests/test_delivery.py` geçti. İlk açılışta API tohumlaması 10 sn sağlık penceresini aşabildiği için `start_period` 90 sn yapıldı.
+
 Doğrulama (demo verisine bir sentetik başvuru ekler):
 
 ```sh

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { StatePanel } from "@/components/state-panel";
 import { api, errorMessage } from "@/lib/api";
 import { homeForRole } from "@/lib/roles";
@@ -50,40 +50,42 @@ export function ConsentPanel() {
   if (!data) return <StatePanel kind="loading" title="Tercihler yükleniyor" />;
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>İsteğe bağlı açık rıza</CardTitle>
-        <CardDescription>
+    <div className="space-y-6">
+      <div className="space-y-1">
+        <h1 className="page-title">İsteğe bağlı açık rıza</h1>
+        <p className="page-lead">
           Açık rıza yalnız anonim pilot ölçümü ve bildirim içindir. Başvuru bu rızaya bağlı
           değildir.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <label className="flex items-start gap-2 text-sm">
-          <input
-            type="checkbox"
-            checked={data.purposes.pilot_metrics}
-            onChange={(event) => void save("pilot_metrics", event.target.checked)}
-          />
-          Anonim pilot ölçümüne katılmak istiyorum
-        </label>
-        <label className="flex items-start gap-2 text-sm">
-          <input
-            type="checkbox"
-            checked={data.purposes.notifications}
-            onChange={(event) => void save("notifications", event.target.checked)}
-          />
-          İsteğe bağlı bildirim almak istiyorum
-        </label>
-        <div className="flex flex-wrap gap-2">
-          <Button type="button" onClick={() => void continueNext()}>
-            Başvuruya devam et
-          </Button>
-          <Button type="button" variant="outline" onClick={() => void continueNext()}>
-            Rıza vermeden devam et
-          </Button>
-        </div>
-      </CardContent>
-    </Card>
+        </p>
+      </div>
+      <Card>
+        <CardContent className="space-y-4">
+          <label className="flex items-start gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={data.purposes.pilot_metrics}
+              onChange={(event) => void save("pilot_metrics", event.target.checked)}
+            />
+            Anonim pilot ölçümüne katılmak istiyorum
+          </label>
+          <label className="flex items-start gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={data.purposes.notifications}
+              onChange={(event) => void save("notifications", event.target.checked)}
+            />
+            İsteğe bağlı bildirim almak istiyorum
+          </label>
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" onClick={() => void continueNext()}>
+              Başvuruya devam et
+            </Button>
+            <Button type="button" variant="outline" onClick={() => void continueNext()}>
+              Rıza vermeden devam et
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
   );
 }

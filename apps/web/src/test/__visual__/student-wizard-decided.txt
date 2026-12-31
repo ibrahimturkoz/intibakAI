@@ -1,50 +1,82 @@
 div
-  div .space-y-4
+  div .space-y-6
     p role=note .bg-muted.border.border-border.font-medium.px-3.py-2.rounded-lg.text-sm
       "AI önerisi, nihai karar komisyonundur"
-    h1 .font-semibold.text-xl
-      "Başvuru sihirbazı"
-    p .text-muted-foreground.text-sm
-      "Ders muafiyeti"
-      "·"
-      "Komisyon işlemi kaydedildi"
-    p .text-sm
-      "Ön inceleme komisyonda. Yapay zeka önerisi karar değildir."
-    p role=status .bg-muted.border.border-border.p-3.rounded-lg.text-sm
-      "Yabancı dilde onaylı Türkçe içerik yok: eksik evrak / elle kontrol. Başvuru durmaz; ön inceleme komisyona gider."
-    div .*:[img:first-child]:rounded-t-xl.*:[img:last-child]:rounded-b-xl.[--card-spacing:--spacing(4)].bg-card.data-[size=sm]:[--card-spacing:--spacing(3)].data-[size=sm]:has-data-[slot=card-footer]:pb-0.flex.flex-col.gap-(--card-spacing).group/card.has-[>img:first-child]:pt-0.has-data-[slot=card-footer]:pb-0.overflow-hidden.py-(--card-spacing).ring-1.ring-foreground/10.rounded-xl.text-card-foreground.text-sm
-      div .@container/card-header.[.border-b]:pb-(--card-spacing).auto-rows-min.gap-1.grid.group/card-header.has-data-[slot=card-action]:grid-cols-[1fr_auto].has-data-[slot=card-description]:grid-rows-[auto_auto].items-start.px-(--card-spacing).rounded-t-xl
-        div .font-heading.font-medium.group-data-[size=sm]/card:text-sm.leading-snug.text-base
+    div .flex.flex-col.gap-3.sm:flex-row.sm:items-start.sm:justify-between
+      div .space-y-1
+        h1 .page-title
           "Durum takibi"
-      div .px-(--card-spacing).space-y-3
+        p .page-lead
+          "Ön inceleme komisyonda. Yapay zeka önerisi karar değildir."
+      div .flex.flex-wrap.gap-2.items-center
+        span .bg-info-muted.border.border-info/20.font-medium.inline-flex.items-center.px-2.py-0.5.rounded-md.shrink-0.text-info.text-xs.w-fit.whitespace-nowrap
+          "Ders muafiyeti"
+        span .bg-success-muted.border.border-success/20.font-medium.inline-flex.items-center.px-2.py-0.5.rounded-md.shrink-0.text-success.text-xs.w-fit.whitespace-nowrap
+          "Komisyon işlemi kaydedildi"
+    p role=status .bg-warning-muted.border.border-warning/20.p-3.rounded-lg.text-sm.text-warning
+      "Yabancı dilde onaylı Türkçe içerik yok: eksik evrak / elle kontrol. Başvuru durmaz; ön inceleme komisyona gider."
+    ol aria-label=Başvuru aşamaları .gap-2.grid.grid-cols-2.sm:grid-cols-4
+      li .bg-success-muted.border.border-success/20.px-3.py-2.5.rounded-md.text-sm.text-success
+        span .bg-muted.font-semibold.inline-flex.items-center.justify-center.mr-2.rounded-full.size-6.text-foreground.text-xs
+          "1"
+        "Gönderildi"
+      li .bg-success-muted.border.border-success/20.px-3.py-2.5.rounded-md.text-sm.text-success
+        span .bg-muted.font-semibold.inline-flex.items-center.justify-center.mr-2.rounded-full.size-6.text-foreground.text-xs
+          "2"
+        "Ön inceleme"
+      li .bg-success-muted.border.border-success/20.px-3.py-2.5.rounded-md.text-sm.text-success
+        span .bg-muted.font-semibold.inline-flex.items-center.justify-center.mr-2.rounded-full.size-6.text-foreground.text-xs
+          "3"
+        "Komisyon"
+      li .bg-secondary.border.border-primary.font-medium.px-3.py-2.5.rounded-md.text-secondary-foreground.text-sm
+        span .bg-muted.font-semibold.inline-flex.items-center.justify-center.mr-2.rounded-full.size-6.text-foreground.text-xs
+          "4"
+        "Karar"
+    div .*:[img:first-child]:rounded-t-lg.*:[img:last-child]:rounded-b-lg.[--card-spacing:--spacing(4)].bg-card.border.border-border.data-[size=sm]:[--card-spacing:--spacing(3)].data-[size=sm]:has-data-[slot=card-footer]:pb-0.flex.flex-col.gap-(--card-spacing).group/card.has-[>img:first-child]:pt-0.has-data-[slot=card-footer]:pb-0.overflow-hidden.py-(--card-spacing).rounded-lg.shadow-card.text-card-foreground.text-sm
+      div .@container/card-header.[.border-b]:pb-(--card-spacing).auto-rows-min.gap-1.grid.group/card-header.has-data-[slot=card-action]:grid-cols-[1fr_auto].has-data-[slot=card-description]:grid-rows-[auto_auto].items-start.px-(--card-spacing).rounded-t-lg
+        div .font-heading.font-semibold.group-data-[size=sm]/card:text-sm.leading-snug.text-base
+          "Ön inceleme önerisi"
+        div .text-muted-foreground.text-sm
+          "Yapay zeka önerisi karar değildir. Nihai işlem komisyondadır."
+      div .px-(--card-spacing).space-y-4
         p .text-sm
           "muafiyet basvurusu icin 1 oneri uretildi. Cikti oneridir."
-        ul .space-y-2.text-sm
-          li
-            "CS101"
-            "→"
-            "BARU-BIL101"
-            ":"
-            "Komisyona bırak"
-          li
-            "CS101"
-            "→"
-            "BARU-BIL102"
-            ":"
-            "Muafiyet önerisi"
+        ul .space-y-2
+          li .bg-muted/30.border.border-border.px-3.py-2.5.rounded-lg.space-y-2
+            div .flex.flex-col.gap-2.sm:flex-row.sm:items-start.sm:justify-between
+              p .font-mono.text-sm
+                "CS101"
+                "→"
+                "BARU-BIL101"
+              span .bg-warning-muted.border.border-warning/20.font-medium.inline-flex.items-center.px-2.py-0.5.rounded-md.shrink-0.text-warning.text-xs.w-fit.whitespace-nowrap
+                "Komisyona bırak"
+            p role=status .bg-warning-muted.border.border-warning/20.font-medium.px-2.py-1.5.rounded-md.text-sm.text-warning
+              "Komisyona bırak. Sistem önerisi görünür; karar kilitlenmez."
+            p .text-muted-foreground.text-sm
+              "Onayli Turkce icerik yok; karar komisyonda."
+          li .bg-muted/30.border.border-border.px-3.py-2.5.rounded-lg.space-y-2
+            div .flex.flex-col.gap-2.sm:flex-row.sm:items-start.sm:justify-between
+              p .font-mono.text-sm
+                "CS101"
+                "→"
+                "BARU-BIL102"
+              span .bg-success-muted.border.border-success/20.font-medium.inline-flex.items-center.px-2.py-0.5.rounded-md.shrink-0.text-success.text-xs.w-fit.whitespace-nowrap
+                "Muafiyet önerisi"
+            p .text-muted-foreground.text-sm
+              "Onayli Turkce icerik yok; karar komisyonda."
         section aria-busy=false aria-live=polite .bg-card.border.border-border.p-4.rounded-xl
           h2 .font-medium.text-base
             "Komisyon incelemesi kaydedildi"
-        div .*:[img:first-child]:rounded-t-xl.*:[img:last-child]:rounded-b-xl.[--card-spacing:--spacing(4)].bg-card.data-[size=sm]:[--card-spacing:--spacing(3)].data-[size=sm]:has-data-[slot=card-footer]:pb-0.flex.flex-col.gap-(--card-spacing).group/card.has-[>img:first-child]:pt-0.has-data-[slot=card-footer]:pb-0.overflow-hidden.py-(--card-spacing).ring-1.ring-foreground/10.rounded-xl.text-card-foreground.text-sm
-          div .@container/card-header.[.border-b]:pb-(--card-spacing).auto-rows-min.gap-1.grid.group/card-header.has-data-[slot=card-action]:grid-cols-[1fr_auto].has-data-[slot=card-description]:grid-rows-[auto_auto].items-start.px-(--card-spacing).rounded-t-xl
-            div .font-heading.font-medium.group-data-[size=sm]/card:text-sm.leading-snug.text-base
+        div .*:[img:first-child]:rounded-t-lg.*:[img:last-child]:rounded-b-lg.[--card-spacing:--spacing(4)].bg-card.border.border-border.data-[size=sm]:[--card-spacing:--spacing(3)].data-[size=sm]:has-data-[slot=card-footer]:pb-0.flex.flex-col.gap-(--card-spacing).group/card.has-[>img:first-child]:pt-0.has-data-[slot=card-footer]:pb-0.overflow-hidden.py-(--card-spacing).rounded-lg.shadow-card.text-card-foreground.text-sm
+          div .@container/card-header.[.border-b]:pb-(--card-spacing).auto-rows-min.gap-1.grid.group/card-header.has-data-[slot=card-action]:grid-cols-[1fr_auto].has-data-[slot=card-description]:grid-rows-[auto_auto].items-start.px-(--card-spacing).rounded-t-lg
+            div .font-heading.font-semibold.group-data-[size=sm]/card:text-sm.leading-snug.text-base
               "Karar destek raporu"
-          div .px-(--card-spacing).space-y-3
+            div .text-muted-foreground.text-sm
+              "Raporda AI önerisi ile komisyon kararı ayrı sütunlarda durur. Öneri karar gibi yazılmaz. Örnekler sentetiktir."
+          div .px-(--card-spacing).space-y-4
             p role=note .bg-muted.border.border-border.font-medium.px-3.py-2.rounded-lg.text-sm
               "AI önerisi, nihai karar komisyonundur"
-            p .text-sm
-              "Raporda AI önerisi ile komisyon kararı ayrı sütunlarda durur. Öneri karar gibi yazılmaz. Örnekler sentetiktir."
-            div .space-y-2
+            div .bg-muted/30.border.border-border.p-3.rounded-lg.space-y-3
               p .text-sm
                 "Sürüm"
                 "1"
@@ -52,11 +84,11 @@ div
                 "hazır"
                 "· hash aaaaaaaaaaaa…"
               div .flex.flex-wrap.gap-2
-                button type=button .[&_svg:not([class*='size-'])]:size-4.[&_svg]:pointer-events-none.[&_svg]:shrink-0.active:not-aria-[haspopup]:translate-y-px.aria-expanded:bg-muted.aria-expanded:text-foreground.aria-invalid:border-destructive.aria-invalid:ring-3.aria-invalid:ring-destructive/20.bg-background.bg-clip-padding.border.border-border.dark:aria-invalid:border-destructive/50.dark:aria-invalid:ring-destructive/40.dark:bg-input/30.dark:border-input.dark:hover:bg-input/50.disabled:opacity-50.disabled:pointer-events-none.focus-visible:border-ring.focus-visible:ring-3.focus-visible:ring-ring/50.font-medium.gap-1.5.group/button.h-8.has-data-[icon=inline-end]:pr-2.has-data-[icon=inline-start]:pl-2.hover:bg-muted.hover:text-foreground.inline-flex.items-center.justify-center.outline-none.px-2.5.rounded-lg.select-none.shrink-0.text-sm.transition-all.whitespace-nowrap
+                button type=button .[&_svg:not([class*='size-'])]:size-4.[&_svg]:pointer-events-none.[&_svg]:shrink-0.active:not-aria-[haspopup]:translate-y-px.aria-expanded:bg-muted.aria-expanded:text-foreground.aria-invalid:border-destructive.aria-invalid:ring-3.aria-invalid:ring-destructive/20.bg-card.bg-clip-padding.border.border-border.dark:aria-invalid:border-destructive/50.dark:aria-invalid:ring-destructive/40.dark:bg-input/30.dark:border-input.dark:hover:bg-input/50.disabled:opacity-50.disabled:pointer-events-none.focus-visible:border-ring.focus-visible:ring-3.focus-visible:ring-ring/50.font-medium.gap-2.group/button.h-9.has-data-[icon=inline-end]:pr-2.5.has-data-[icon=inline-start]:pl-2.5.hover:bg-muted.hover:text-foreground.inline-flex.items-center.justify-center.outline-none.px-3.5.rounded-md.select-none.shrink-0.text-sm.transition-colors.whitespace-nowrap
                   "PDF indir"
-                button type=button .[&_svg:not([class*='size-'])]:size-4.[&_svg]:pointer-events-none.[&_svg]:shrink-0.active:not-aria-[haspopup]:translate-y-px.aria-expanded:bg-muted.aria-expanded:text-foreground.aria-invalid:border-destructive.aria-invalid:ring-3.aria-invalid:ring-destructive/20.bg-background.bg-clip-padding.border.border-border.dark:aria-invalid:border-destructive/50.dark:aria-invalid:ring-destructive/40.dark:bg-input/30.dark:border-input.dark:hover:bg-input/50.disabled:opacity-50.disabled:pointer-events-none.focus-visible:border-ring.focus-visible:ring-3.focus-visible:ring-ring/50.font-medium.gap-1.5.group/button.h-8.has-data-[icon=inline-end]:pr-2.has-data-[icon=inline-start]:pl-2.hover:bg-muted.hover:text-foreground.inline-flex.items-center.justify-center.outline-none.px-2.5.rounded-lg.select-none.shrink-0.text-sm.transition-all.whitespace-nowrap
+                button type=button .[&_svg:not([class*='size-'])]:size-4.[&_svg]:pointer-events-none.[&_svg]:shrink-0.active:not-aria-[haspopup]:translate-y-px.aria-expanded:bg-muted.aria-expanded:text-foreground.aria-invalid:border-destructive.aria-invalid:ring-3.aria-invalid:ring-destructive/20.bg-card.bg-clip-padding.border.border-border.dark:aria-invalid:border-destructive/50.dark:aria-invalid:ring-destructive/40.dark:bg-input/30.dark:border-input.dark:hover:bg-input/50.disabled:opacity-50.disabled:pointer-events-none.focus-visible:border-ring.focus-visible:ring-3.focus-visible:ring-ring/50.font-medium.gap-2.group/button.h-9.has-data-[icon=inline-end]:pr-2.5.has-data-[icon=inline-start]:pl-2.5.hover:bg-muted.hover:text-foreground.inline-flex.items-center.justify-center.outline-none.px-3.5.rounded-md.select-none.shrink-0.text-sm.transition-colors.whitespace-nowrap
                   "Excel indir"
               p .text-sm
                 "Doğrulama:"
-                a href=/dogrula/00000000-0000-4000-8000-000000000002 .underline
+                a href=/dogrula/00000000-0000-4000-8000-000000000002 .font-medium.text-primary.underline
                   "rapor kimliği ve hash"

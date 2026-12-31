@@ -32,9 +32,15 @@ Bütçe aşılırsa yeni özellik yerine düzeltme önceliklidir. Her aşım aş
 | 8   | Pillow CVE-2026-137940 (orta) için yama yok                                                                  | TIFF yüklemesi reddediliyor                            | Yama bekleniyor                                           |
 | 9   | Windows'ta `next build` standalone çıktısı sembolik bağlantı izni istiyor                                    | Yerel derleme son adımda hata verebilir                | CI Linux'ta etkilenmez                                    |
 | 10  | md. 5/8 yorumu yok                                                                                           | İlgili satırlar komisyona bırakılıyor                  | md. 13 bekleniyor                                         |
+| 11  | Doğrulama sayfasında dosya seçici İngilizce ("Choose File")                                                   | Lokalizasyon eksikliği                                 | Bilinen; düşük öncelik                                    |
+| 12  | KVKK onay durumu kontrol edilmiyor, her girişte tekrar gösteriliyor; `/kvkk/status` API'de var ama web tüketmiyor | Onaylanmış kullanıcı da her girişte KVKK/Consent ekranını görür | Bilinen; sunum sonrası ayrı iş olarak ele alınacak        |
+| 13  | Yerel Windows ortamında `pnpm lint` CRLF/Prettier farkı yüzünden 70 dosyada düşebilir (`core.autocrlf=true`, `.gitattributes` yok). CI'da (`main`, run #21) bu kontrol yeşil geçiyor | Gerçek bir regresyon değil, ortam farkı. Sunumu etkilemez | Bilinen; yerel Windows notu                               |
+| 14  | web-e2e görsel snapshot testleri (48/48) lab() renk serileştirme yuvarlamasıyla düşüyor (CI #18, #20, #21) | Gerçek bir layout/stil bozulması değil; Chromium neredeyse-sıfır a*/b* bileşenlerini farklı yazıyor | Tasarım commit edilince baseline'lar zaten güncellenecek, ayrıca ele alınacak |
+| 15  | containers/Trivy CI işi web imajında HIGH/CRITICAL bulgularla düşüyor (Alpine busybox/ssl_client, npm CLI bağımlılıkları) | Uygulama kodunda (package.json, API imajı) 0 bulgu. Demo akışını etkilemiyor | Taban imaj güncellemesi ayrı bir iş olarak planlanacak |
 
 ## Bu fazda düzeltilenler
 
+- Komisyon kararı sonrası öneri özeti güncellenmiyordu (durum donuyordu); `detail_of` artık canlı komisyon durumunu yansıtıyor. Doğrulandı: senaryo `8ccf0b8f...` ve `c09260bd...`.
 - Tek kaynaklı 4'lük notlar ikinci kez dönüştürülüyordu; CC notu DC'ye düşüyordu.
 - Kesirli 100'lük notlar not aralıklarının boşluğuna düşüyordu; okunamayan not muafiyet önerisi alıyordu.
 - Arq kuyruk derinliği yanlış veri tipiyle okunuyordu.

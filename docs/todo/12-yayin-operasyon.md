@@ -12,7 +12,7 @@ Kaynak: `docs/urun/hoca-gorusmesi.md`. Bu faz iki kapıdır. **Kapı A** akademi
 - [x] Demo ortamı: gerçek öğrenci verisi yok. Dış model sözleşmesi yoksa mock/yerel (md. 35–38 boş) — `docs/teslim/demo-ortami.md`; mock model, md. 35–38 Faz 09 kapısında
 
 ## Kapı A işletimi
-- [ ] Compose ile tekrar üretilebilir demo ortamı — `docker-compose.demo.yml` hazır; `docker compose up` doğrulaması bekliyor
+- [x] Compose ile tekrar üretilebilir demo ortamı — `docker-compose.demo.yml`; 2026-12-31 Compose doğrulaması başarılı
 - [x] İzleme: hata, kuyruk, demo maliyeti. Md. 47 boş; harici izleme yok, maskeli kurum içi log — `apps/api/intibak_api/demo_monitor.py`; harici izleme kapalı
 - [x] Yedek: demo/sentetik için geri yükleme notu. Gerçek veri yedeği yalnız BARÜ ortamında — `docs/teslim/demo-ortami.md` (yalnız demo/sentetik)
 - [x] Kısa kullanım notu: öğrenci yükleme + komisyon karar ekranı — `docs/teslim/kullanim-notu.md`

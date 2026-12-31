@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { StatePanel } from "@/components/state-panel";
 import { api, errorMessage } from "@/lib/api";
 
@@ -47,22 +47,24 @@ export function KvkkPanel() {
     return <StatePanel kind="loading" title="Aydınlatma metni yükleniyor" />;
   }
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{notice.title}</CardTitle>
-        <CardDescription>{notice.approval}</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-3">
-        <p className="text-sm font-medium">Durum: {notice.status}</p>
-        <p className="text-sm">İşleme dayanağı: {notice.legal_basis_label}</p>
-        <p className="text-sm">{notice.body}</p>
-        <p className="text-sm text-muted-foreground">
-          Bu ekran açık rıza değildir. Başvuru, isteğe bağlı rızaya bağlanmaz.
-        </p>
-        <Button type="button" disabled={busy} onClick={() => void acknowledge()}>
-          Metni okudum, devam et
-        </Button>
-      </CardContent>
-    </Card>
+    <div className="space-y-6">
+      <div className="space-y-1">
+        <h1 className="page-title">{notice.title}</h1>
+        <p className="page-lead">{notice.approval}</p>
+      </div>
+      <Card>
+        <CardContent className="space-y-3">
+          <p className="text-sm font-medium">Durum: {notice.status}</p>
+          <p className="text-sm">İşleme dayanağı: {notice.legal_basis_label}</p>
+          <p className="text-sm">{notice.body}</p>
+          <p className="text-sm text-muted-foreground">
+            Bu ekran açık rıza değildir. Başvuru, isteğe bağlı rızaya bağlanmaz.
+          </p>
+          <Button type="button" disabled={busy} onClick={() => void acknowledge()}>
+            Metni okudum, devam et
+          </Button>
+        </CardContent>
+      </Card>
+    </div>
   );
 }

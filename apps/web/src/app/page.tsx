@@ -1,22 +1,22 @@
 import Link from "next/link";
 import { AiDisclaimer } from "@/components/ai-disclaimer";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { getSession, homeForRole } from "@/lib/session";
 
 export default async function Home() {
   const user = await getSession();
   return (
-    <>
+    <div className="space-y-6">
+      <AiDisclaimer />
+      <div className="space-y-1">
+        <h1 className="page-title">İntibakAI</h1>
+        <p className="page-lead">
+          Ders denklik önerileri akademisyen onayına gider. Yapay zeka nihai karar vermez.
+        </p>
+      </div>
       <Card>
-        <CardHeader>
-          <CardTitle>İntibakAI</CardTitle>
-          <CardDescription>
-            Ders denklik önerileri akademisyen onayına gider. Yapay zeka nihai karar vermez.
-          </CardDescription>
-        </CardHeader>
         <CardContent className="flex flex-col gap-4">
-          <AiDisclaimer />
           <p className="text-sm text-muted-foreground">
             Pilot kapsam: muafiyet, DGS ve yatay geçiş. Lisansüstü başvuru bu sürümde kapalıdır.
           </p>
@@ -35,6 +35,6 @@ export default async function Home() {
           </div>
         </CardContent>
       </Card>
-    </>
+    </div>
   );
 }

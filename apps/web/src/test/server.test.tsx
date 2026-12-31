@@ -33,8 +33,8 @@ vi.mock("next/headers", () => ({
 }));
 vi.mock("@/app/globals.css", () => ({}));
 vi.mock("next/font/google", () => ({
-  Geist: () => ({ variable: "sans" }),
-  Geist_Mono: () => ({ variable: "mono" }),
+  IBM_Plex_Sans: () => ({ variable: "sans" }),
+  IBM_Plex_Mono: () => ({ variable: "mono" }),
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push() {}, refresh() {} }) }));
 

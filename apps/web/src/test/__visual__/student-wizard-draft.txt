@@ -1,48 +1,61 @@
 div
-  div .space-y-4
+  div .space-y-6
     p role=note .bg-muted.border.border-border.font-medium.px-3.py-2.rounded-lg.text-sm
       "AI önerisi, nihai karar komisyonundur"
-    h1 .font-semibold.text-xl
-      "Başvuru sihirbazı"
-    p .text-muted-foreground.text-sm
-      "Ders muafiyeti"
-      "·"
-      "Taslak"
-    p .text-sm
-      "Taslağı tamamlayıp gönderin. Açık rıza gerekmez."
-    ol aria-label=Sihirbaz adımları .flex.flex-wrap.gap-2.text-sm
+    div .flex.flex-col.gap-3.sm:flex-row.sm:items-start.sm:justify-between
+      div .space-y-1
+        h1 .page-title
+          "Başvuru sihirbazı"
+        p .page-lead
+          "Taslağı tamamlayıp gönderin. Açık rıza gerekmez."
+      div .flex.flex-wrap.gap-2.items-center
+        span .bg-info-muted.border.border-info/20.font-medium.inline-flex.items-center.px-2.py-0.5.rounded-md.shrink-0.text-info.text-xs.w-fit.whitespace-nowrap
+          "Ders muafiyeti"
+        span .bg-muted.border.border-border.font-medium.inline-flex.items-center.px-2.py-0.5.rounded-md.shrink-0.text-foreground.text-xs.w-fit.whitespace-nowrap
+          "Taslak"
+    ol aria-label=Sihirbaz adımları .gap-2.grid.grid-cols-2.sm:grid-cols-4
       li
-        button type=button .[&_svg:not([class*='size-'])]:size-3.5.[&_svg]:pointer-events-none.[&_svg]:shrink-0.active:not-aria-[haspopup]:translate-y-px.aria-invalid:border-destructive.aria-invalid:ring-3.aria-invalid:ring-destructive/20.bg-clip-padding.bg-primary.border.border-transparent.dark:aria-invalid:border-destructive/50.dark:aria-invalid:ring-destructive/40.disabled:opacity-50.disabled:pointer-events-none.focus-visible:border-ring.focus-visible:ring-3.focus-visible:ring-ring/50.font-medium.gap-1.group/button.h-7.has-data-[icon=inline-end]:pr-1.5.has-data-[icon=inline-start]:pl-1.5.hover:bg-primary/80.in-data-[slot=button-group]:rounded-lg.inline-flex.items-center.justify-center.outline-none.px-2.5.rounded-[min(var(--radius-md),12px)].select-none.shrink-0.text-[0.8rem].text-primary-foreground.transition-all.whitespace-nowrap
+        button type=button .[&_svg:not([class*='size-'])]:size-4.[&_svg]:pointer-events-none.[&_svg]:shrink-0.active:not-aria-[haspopup]:translate-y-px.aria-invalid:border-destructive.aria-invalid:ring-3.aria-invalid:ring-destructive/20.bg-clip-padding.bg-primary.border.border-transparent.dark:aria-invalid:border-destructive/50.dark:aria-invalid:ring-destructive/40.disabled:opacity-50.disabled:pointer-events-none.focus-visible:border-ring.focus-visible:ring-3.focus-visible:ring-ring/50.font-medium.gap-2.group/button.h-auto.has-data-[icon=inline-end]:pr-2.5.has-data-[icon=inline-start]:pl-2.5.hover:bg-primary/90.inline-flex.items-center.justify-start.outline-none.px-3.5.py-2.5.rounded-md.select-none.shrink-0.text-primary-foreground.text-sm.transition-colors.w-full.whitespace-normal
+          span .bg-primary-foreground/15.font-semibold.inline-flex.items-center.justify-center.rounded-full.shrink-0.size-6.text-xs
+            "1"
           "1"
           "."
           "Tür"
       li
-        button type=button .[&_svg:not([class*='size-'])]:size-3.5.[&_svg]:pointer-events-none.[&_svg]:shrink-0.active:not-aria-[haspopup]:translate-y-px.aria-expanded:bg-muted.aria-expanded:text-foreground.aria-invalid:border-destructive.aria-invalid:ring-3.aria-invalid:ring-destructive/20.bg-background.bg-clip-padding.border.border-border.dark:aria-invalid:border-destructive/50.dark:aria-invalid:ring-destructive/40.dark:bg-input/30.dark:border-input.dark:hover:bg-input/50.disabled:opacity-50.disabled:pointer-events-none.focus-visible:border-ring.focus-visible:ring-3.focus-visible:ring-ring/50.font-medium.gap-1.group/button.h-7.has-data-[icon=inline-end]:pr-1.5.has-data-[icon=inline-start]:pl-1.5.hover:bg-muted.hover:text-foreground.in-data-[slot=button-group]:rounded-lg.inline-flex.items-center.justify-center.outline-none.px-2.5.rounded-[min(var(--radius-md),12px)].select-none.shrink-0.text-[0.8rem].transition-all.whitespace-nowrap
+        button type=button .[&_svg:not([class*='size-'])]:size-4.[&_svg]:pointer-events-none.[&_svg]:shrink-0.active:not-aria-[haspopup]:translate-y-px.aria-expanded:bg-muted.aria-expanded:text-foreground.aria-invalid:border-destructive.aria-invalid:ring-3.aria-invalid:ring-destructive/20.bg-card.bg-clip-padding.border.border-border.dark:aria-invalid:border-destructive/50.dark:aria-invalid:ring-destructive/40.dark:bg-input/30.dark:border-input.dark:hover:bg-input/50.disabled:opacity-50.disabled:pointer-events-none.focus-visible:border-ring.focus-visible:ring-3.focus-visible:ring-ring/50.font-medium.gap-2.group/button.h-auto.has-data-[icon=inline-end]:pr-2.5.has-data-[icon=inline-start]:pl-2.5.hover:bg-muted.hover:text-foreground.inline-flex.items-center.justify-start.outline-none.px-3.5.py-2.5.rounded-md.select-none.shrink-0.text-sm.transition-colors.w-full.whitespace-normal
+          span .bg-muted.font-semibold.inline-flex.items-center.justify-center.rounded-full.shrink-0.size-6.text-muted-foreground.text-xs
+            "2"
           "2"
           "."
           "Belge"
       li
-        button type=button .[&_svg:not([class*='size-'])]:size-3.5.[&_svg]:pointer-events-none.[&_svg]:shrink-0.active:not-aria-[haspopup]:translate-y-px.aria-expanded:bg-muted.aria-expanded:text-foreground.aria-invalid:border-destructive.aria-invalid:ring-3.aria-invalid:ring-destructive/20.bg-background.bg-clip-padding.border.border-border.dark:aria-invalid:border-destructive/50.dark:aria-invalid:ring-destructive/40.dark:bg-input/30.dark:border-input.dark:hover:bg-input/50.disabled:opacity-50.disabled:pointer-events-none.focus-visible:border-ring.focus-visible:ring-3.focus-visible:ring-ring/50.font-medium.gap-1.group/button.h-7.has-data-[icon=inline-end]:pr-1.5.has-data-[icon=inline-start]:pl-1.5.hover:bg-muted.hover:text-foreground.in-data-[slot=button-group]:rounded-lg.inline-flex.items-center.justify-center.outline-none.px-2.5.rounded-[min(var(--radius-md),12px)].select-none.shrink-0.text-[0.8rem].transition-all.whitespace-nowrap
+        button type=button .[&_svg:not([class*='size-'])]:size-4.[&_svg]:pointer-events-none.[&_svg]:shrink-0.active:not-aria-[haspopup]:translate-y-px.aria-expanded:bg-muted.aria-expanded:text-foreground.aria-invalid:border-destructive.aria-invalid:ring-3.aria-invalid:ring-destructive/20.bg-card.bg-clip-padding.border.border-border.dark:aria-invalid:border-destructive/50.dark:aria-invalid:ring-destructive/40.dark:bg-input/30.dark:border-input.dark:hover:bg-input/50.disabled:opacity-50.disabled:pointer-events-none.focus-visible:border-ring.focus-visible:ring-3.focus-visible:ring-ring/50.font-medium.gap-2.group/button.h-auto.has-data-[icon=inline-end]:pr-2.5.has-data-[icon=inline-start]:pl-2.5.hover:bg-muted.hover:text-foreground.inline-flex.items-center.justify-start.outline-none.px-3.5.py-2.5.rounded-md.select-none.shrink-0.text-sm.transition-colors.w-full.whitespace-normal
+          span .bg-muted.font-semibold.inline-flex.items-center.justify-center.rounded-full.shrink-0.size-6.text-muted-foreground.text-xs
+            "3"
           "3"
           "."
           "Eşleme"
       li
-        button type=button .[&_svg:not([class*='size-'])]:size-3.5.[&_svg]:pointer-events-none.[&_svg]:shrink-0.active:not-aria-[haspopup]:translate-y-px.aria-expanded:bg-muted.aria-expanded:text-foreground.aria-invalid:border-destructive.aria-invalid:ring-3.aria-invalid:ring-destructive/20.bg-background.bg-clip-padding.border.border-border.dark:aria-invalid:border-destructive/50.dark:aria-invalid:ring-destructive/40.dark:bg-input/30.dark:border-input.dark:hover:bg-input/50.disabled:opacity-50.disabled:pointer-events-none.focus-visible:border-ring.focus-visible:ring-3.focus-visible:ring-ring/50.font-medium.gap-1.group/button.h-7.has-data-[icon=inline-end]:pr-1.5.has-data-[icon=inline-start]:pl-1.5.hover:bg-muted.hover:text-foreground.in-data-[slot=button-group]:rounded-lg.inline-flex.items-center.justify-center.outline-none.px-2.5.rounded-[min(var(--radius-md),12px)].select-none.shrink-0.text-[0.8rem].transition-all.whitespace-nowrap
+        button type=button .[&_svg:not([class*='size-'])]:size-4.[&_svg]:pointer-events-none.[&_svg]:shrink-0.active:not-aria-[haspopup]:translate-y-px.aria-expanded:bg-muted.aria-expanded:text-foreground.aria-invalid:border-destructive.aria-invalid:ring-3.aria-invalid:ring-destructive/20.bg-card.bg-clip-padding.border.border-border.dark:aria-invalid:border-destructive/50.dark:aria-invalid:ring-destructive/40.dark:bg-input/30.dark:border-input.dark:hover:bg-input/50.disabled:opacity-50.disabled:pointer-events-none.focus-visible:border-ring.focus-visible:ring-3.focus-visible:ring-ring/50.font-medium.gap-2.group/button.h-auto.has-data-[icon=inline-end]:pr-2.5.has-data-[icon=inline-start]:pl-2.5.hover:bg-muted.hover:text-foreground.inline-flex.items-center.justify-start.outline-none.px-3.5.py-2.5.rounded-md.select-none.shrink-0.text-sm.transition-colors.w-full.whitespace-normal
+          span .bg-muted.font-semibold.inline-flex.items-center.justify-center.rounded-full.shrink-0.size-6.text-muted-foreground.text-xs
+            "4"
           "4"
           "."
           "Gönder"
-    div .*:[img:first-child]:rounded-t-xl.*:[img:last-child]:rounded-b-xl.[--card-spacing:--spacing(4)].bg-card.data-[size=sm]:[--card-spacing:--spacing(3)].data-[size=sm]:has-data-[slot=card-footer]:pb-0.flex.flex-col.gap-(--card-spacing).group/card.has-[>img:first-child]:pt-0.has-data-[slot=card-footer]:pb-0.overflow-hidden.py-(--card-spacing).ring-1.ring-foreground/10.rounded-xl.text-card-foreground.text-sm
-      div .@container/card-header.[.border-b]:pb-(--card-spacing).auto-rows-min.gap-1.grid.group/card-header.has-data-[slot=card-action]:grid-cols-[1fr_auto].has-data-[slot=card-description]:grid-rows-[auto_auto].items-start.px-(--card-spacing).rounded-t-xl
-        div .font-heading.font-medium.group-data-[size=sm]/card:text-sm.leading-snug.text-base
+    div .*:[img:first-child]:rounded-t-lg.*:[img:last-child]:rounded-b-lg.[--card-spacing:--spacing(4)].bg-card.border.border-border.data-[size=sm]:[--card-spacing:--spacing(3)].data-[size=sm]:has-data-[slot=card-footer]:pb-0.flex.flex-col.gap-(--card-spacing).group/card.has-[>img:first-child]:pt-0.has-data-[slot=card-footer]:pb-0.overflow-hidden.py-(--card-spacing).rounded-lg.shadow-card.text-card-foreground.text-sm
+      div .@container/card-header.[.border-b]:pb-(--card-spacing).auto-rows-min.gap-1.grid.group/card-header.has-data-[slot=card-action]:grid-cols-[1fr_auto].has-data-[slot=card-description]:grid-rows-[auto_auto].items-start.px-(--card-spacing).rounded-t-lg
+        div .font-heading.font-semibold.group-data-[size=sm]/card:text-sm.leading-snug.text-base
           "Başvuru türü"
+        div .text-muted-foreground.text-sm
+          "Muafiyet, DGS veya yatay geçiş seçin. Taslak otomatik kaydedilir."
       div .flex.flex-col.gap-2.px-(--card-spacing)
-        label .flex.gap-2.items-center.text-sm
+        label .bg-secondary.border.border-primary.cursor-pointer.flex.gap-3.items-center.px-3.py-3.rounded-md.text-sm
           input type=radio
           "Ders muafiyeti"
-        label .flex.gap-2.items-center.text-sm
+        label .bg-card.border.border-border.cursor-pointer.flex.gap-3.hover:bg-muted/60.items-center.px-3.py-3.rounded-md.text-sm
           input type=radio
           "DGS"
-        label .flex.gap-2.items-center.text-sm
+        label .bg-card.border.border-border.cursor-pointer.flex.gap-3.hover:bg-muted/60.items-center.px-3.py-3.rounded-md.text-sm
           input type=radio
           "Yatay geçiş"
         p .text-muted-foreground.text-sm

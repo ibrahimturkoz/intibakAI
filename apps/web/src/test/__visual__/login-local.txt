@@ -1,23 +1,24 @@
 div
-  div .*:[img:first-child]:rounded-t-xl.*:[img:last-child]:rounded-b-xl.[--card-spacing:--spacing(4)].bg-card.data-[size=sm]:[--card-spacing:--spacing(3)].data-[size=sm]:has-data-[slot=card-footer]:pb-0.flex.flex-col.gap-(--card-spacing).group/card.has-[>img:first-child]:pt-0.has-data-[slot=card-footer]:pb-0.overflow-hidden.py-(--card-spacing).ring-1.ring-foreground/10.rounded-xl.text-card-foreground.text-sm
-    div .@container/card-header.[.border-b]:pb-(--card-spacing).auto-rows-min.gap-1.grid.group/card-header.has-data-[slot=card-action]:grid-cols-[1fr_auto].has-data-[slot=card-description]:grid-rows-[auto_auto].items-start.px-(--card-spacing).rounded-t-xl
-      div .font-heading.font-medium.group-data-[size=sm]/card:text-sm.leading-snug.text-base
+  div .space-y-6
+    div .space-y-1
+      h1 .page-title
         "Giriş"
-      div .text-muted-foreground.text-sm
+      p .page-lead
         "Pilot için kurumsal e-posta ve MFA kullanılır. Kurum SSO, Bilgi İşlem bilgisi gelince açılır."
-    div .px-(--card-spacing).space-y-4
-      p .text-muted-foreground.text-sm
-        "E-posta girişi."
-      form .space-y-3
-        div
-          label .font-medium.text-sm
-            "Kurumsal e-posta"
-          input type=email .bg-background.border.border-input.mt-1.p-2.rounded-lg.w-full
-        div
-          label .font-medium.text-sm
-            "Parola"
-          input type=password .bg-background.border.border-input.mt-1.p-2.rounded-lg.w-full
-        button type=submit .[&_svg:not([class*='size-'])]:size-4.[&_svg]:pointer-events-none.[&_svg]:shrink-0.active:not-aria-[haspopup]:translate-y-px.aria-invalid:border-destructive.aria-invalid:ring-3.aria-invalid:ring-destructive/20.bg-clip-padding.bg-primary.border.border-transparent.dark:aria-invalid:border-destructive/50.dark:aria-invalid:ring-destructive/40.disabled:opacity-50.disabled:pointer-events-none.focus-visible:border-ring.focus-visible:ring-3.focus-visible:ring-ring/50.font-medium.gap-1.5.group/button.h-8.has-data-[icon=inline-end]:pr-2.has-data-[icon=inline-start]:pl-2.hover:bg-primary/80.inline-flex.items-center.justify-center.outline-none.px-2.5.rounded-lg.select-none.shrink-0.text-primary-foreground.text-sm.transition-all.whitespace-nowrap
-          "Giriş yap"
-      p .text-muted-foreground.text-xs
-        "Oturum çerezi tarayıcı betikleri tarafından okunamaz."
+    div .*:[img:first-child]:rounded-t-lg.*:[img:last-child]:rounded-b-lg.[--card-spacing:--spacing(4)].bg-card.border.border-border.data-[size=sm]:[--card-spacing:--spacing(3)].data-[size=sm]:has-data-[slot=card-footer]:pb-0.flex.flex-col.gap-(--card-spacing).group/card.has-[>img:first-child]:pt-0.has-data-[slot=card-footer]:pb-0.overflow-hidden.py-(--card-spacing).rounded-lg.shadow-card.text-card-foreground.text-sm
+      div .px-(--card-spacing).space-y-4
+        p .text-muted-foreground.text-sm
+          "E-posta girişi."
+        form .space-y-3
+          div
+            label .font-medium.text-sm
+              "Kurumsal e-posta"
+            input type=email .bg-background.border.border-input.mt-1.p-2.rounded-lg.w-full
+          div
+            label .font-medium.text-sm
+              "Parola"
+            input type=password .bg-background.border.border-input.mt-1.p-2.rounded-lg.w-full
+          button type=submit .[&_svg:not([class*='size-'])]:size-4.[&_svg]:pointer-events-none.[&_svg]:shrink-0.active:not-aria-[haspopup]:translate-y-px.aria-invalid:border-destructive.aria-invalid:ring-3.aria-invalid:ring-destructive/20.bg-clip-padding.bg-primary.border.border-transparent.dark:aria-invalid:border-destructive/50.dark:aria-invalid:ring-destructive/40.disabled:opacity-50.disabled:pointer-events-none.focus-visible:border-ring.focus-visible:ring-3.focus-visible:ring-ring/50.font-medium.gap-2.group/button.h-9.has-data-[icon=inline-end]:pr-2.5.has-data-[icon=inline-start]:pl-2.5.hover:bg-primary/90.inline-flex.items-center.justify-center.outline-none.px-3.5.rounded-md.select-none.shrink-0.text-primary-foreground.text-sm.transition-colors.whitespace-nowrap
+            "Giriş yap"
+        p .text-muted-foreground.text-xs
+          "Oturum çerezi tarayıcı betikleri tarafından okunamaz."
