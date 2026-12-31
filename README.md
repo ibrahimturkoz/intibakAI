@@ -2,6 +2,8 @@
 
 # 🎓 İntibakAI
 
+Canlı Link = https://intibakai-demo.vercel.app/
+
 **Ders Denklik ve İntibak Karar Destek Sistemi**
 
 Bartın Üniversitesi (BARÜ) için geliştirilen; transkript ve ders içeriklerini güvenli biçimde analiz eden, RAG ve çoklu ajan (multi-agent) mimarisiyle **kaynak gösteren öneriler** sunan, nihai kararı her zaman **akademik komisyona** bırakan modern karar destek platformu.
